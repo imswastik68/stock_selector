@@ -42,7 +42,7 @@ Pooled 2014-01 to 2026-10. Random = the same-day universe.
 | V5 mult 3 | 3,366 | 20.9% | 2.82 | −0.19% | +0.66% | −2.29 |
 | V7 rank label | 3,232 | 21.4% | 2.95 | −0.13% | +0.64% | −1.75 |
 | V8 −15% stop | 3,518 | – | – | −0.09% | +0.63% | – |
-| V6 3-seed ens | (walk-forward still running at first commit) | | | | | |
+| V6 3-seed ens | 3,402 | 21.1% | 2.85 | +0.08% | +0.72% | −1.80 |
 
 The model sorts by volatility. Its top 5 reach +27.5% up 23% of the time, but fall 27.5% down 29% of the time.
 P&L is flat (~0.5%) across every score decile.
