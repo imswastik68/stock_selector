@@ -1,0 +1,67 @@
+name: Mover Paper Scan
+
+# R2 mover model, paper only (research/mover_15y/README.md). Before the open it
+# runs every new BSE bar through the paper book, then sends the top-5 picks
+# from the latest close. Book state lives in git: outputs/mover_book.json.
+on:
+  schedule:
+    - cron: "30 2 * * 1-5"   # 8:00 AM IST = 02:30 UTC, Mon-Fri
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mover-scan
+  cancel-in-progress: false
+
+jobs:
+  mover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45      # first run downloads ~400 bhavcopies
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Only the raw BSE bhavcopies are cached (re-downloadable); the book is in git.
+      - name: Restore BSE bhavcopy cache
+        uses: actions/cache/restore@v4
+        with:
+          path: cache/bse_bhav/
+          key: mover-bhav-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: mover-bhav-${{ runner.os }}-
+
+      - name: Run mover scan
+        run: python scripts/mover_scan.py
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+      # Save even when the scan fails, so a partial first download is not lost.
+      - name: Save BSE bhavcopy cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: cache/bse_bhav/
+          key: mover-bhav-${{ runner.os }}-${{ github.run_id }}
+
+      - name: Commit paper book
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add outputs/mover_book.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "mover-book: $(date +%F) [skip ci]"
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "No book changes to commit"
+          fi

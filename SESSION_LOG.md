@@ -40,6 +40,22 @@ Tradable bullish touched 8.2% / 6.8% / 6.9% (1d/1w/1m) vs random
 ever sent. Score 15+ touched 13.2% at 1w (n=38) but still lost money —
 volatility, not skill. Need ~4× more hits to reach 30%.
 
+## SHIPPED (PAPER) 2026-11-30: R2 mover model, 15y BSE survivor-free test
+Research: `research/mover_15y/README.md` (scripts, PREREG, tables). Live: `scripts/mover_scan.py`
+(`.github/workflows/mover_scan.yml`, 08:00 IST), `src/mover_live.py`, `src/mover_book.py`,
+model `models/mover_r2.{txt,json}`, book state `outputs/mover_book.json` (git-tracked).
+- The old 1-month GBM (`research/mover_model`) FAILS on 2014-26 survivor-free BSE data: 20.3% hit (2.76×
+  random) but −0.30%/trade vs random +0.63%. The NSE +2.73% was survivor + bull bias. All 8 pre-registered
+  levers fail.
+- R2 = LGBMRegressor on the per-date rank of the trade's own P&L: +2.39%/trade, +1.60% over random
+  (t 6.36), ₹10L→₹174L (CAGR +24.8%, DD −37.7%) vs EW basket ₹55L. Yearly retrain is as good (₹196L, DD −33.7%),
+  so it retrains each January. Fails the movers bar (11% hit, 1.5× random); passes every money test.
+- Live features/scores match research exactly (parity.py, 2026-10: top-5 overlap 100%).
+- Kill switch: stop at DD ≤ −38% or 6-month return minus basket ≤ −34%; warn at ≤ −16% (backtest worst
+  −37.7% / −34.0%). Trailing the basket over 6 months happened in 26% of backtest windows, so it is only a warning.
+- Old scanner Telegram messages are now tagged 🧪 UNPROVEN. It is not switched off.
+- Verdict needs 6-12 months of paper. Do not move real money on it before then.
+
 ## BACKTEST 2026-11-12: 1-month model replayed with live rules
 Monthly walk-forward (44 LightGBM fits, each trained only on labels matured
 37+ days before the month), signals 2023-01 → 2026-08. Rules as proposed for

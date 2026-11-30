@@ -37,6 +37,8 @@ outputs/*
 # file to read. Committed so the daily gate sees the true verdict; the monthly
 # job's `git add -A outputs/` keeps it fresh.
 !outputs/factor_backtest.json
+# R2 mover paper book state (scripts/mover_scan.py); committed by mover_scan.yml.
+!outputs/mover_book.json
 cache/
 
 # Python

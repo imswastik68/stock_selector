@@ -11,6 +11,11 @@ import telegram
 
 from src.trade_sim import EXIT_PLAN_HINT, WINNER_POLICY
 
+# Tag on every message of the score-based scanner: it has no out-of-sample edge
+# (top-5 by score <= the average admitted name; see SESSION_LOG). The tested
+# model is the separate "mover" paper book (src/mover_book.py).
+_UNPROVEN = "🧪 <b>UNPROVEN</b> <i>— no edge shown in out-of-sample tests. Do not trade on it.</i>"
+
 RISK_EMOJI = {"LOW": "🟢", "MEDIUM": "🟡", "HIGH": "🟠"}
 TIMEFRAME_LABEL = {
     "1-2d": "Short-term (1–2d)", "5-7d": "Swing (5–7d)",
@@ -505,7 +510,7 @@ def _build_midday_message(data: dict) -> str:
                       if not v.get("intraday_surge") and t not in sl_hits}
 
     header = (
-        f"<b>Mid-day Momentum Check — {_e(scan_date)}</b>\n"
+        f"<b>Mid-day Momentum Check — {_e(scan_date)}</b>\n{_UNPROVEN}\n"
         f"<i>Snapshot at {_e(scan_time)} | {len(all_checks)} candidates checked</i>\n"
         f"{'─' * 32}"
     )
@@ -697,6 +702,69 @@ def _live_proof_section(watchlist_data: dict) -> str:
     return f"\n📊 <i>LIVE PROOF (vs NIFTY, cost-netted):\n{body}</i>"
 
 
+# ── R2 mover paper book (scripts/mover_scan.py) ───────────────────────────────
+
+def _build_mover_message(data: dict) -> str:
+    bk = data.get("book", {})
+    mdl = data.get("model", {})
+    alerts = data.get("alerts", [])
+    lines = [
+        f"<b>📈 Mover model — PAPER — {_e(data.get('bar_date', '?'))} close</b>\n"
+        f"<i>Buy the picks at the next open; sell with a limit "
+        f"at +27.54%, else at the close of the 21st trading day.</i>\n"
+        f"{'─' * 32}"
+    ]
+    if bk.get("killed"):
+        k = bk["killed"]
+        lines.append(f"🛑 <b>BOOK STOPPED {_e(k.get('date', ''))}</b>: {_e(k.get('reason', ''))}. "
+                     f"No new buys; open positions run off. Signals below are for the record only.")
+    if alerts:
+        rows = [f"{i}. {_b(a['sym'])} ({_code(a['id'])}) — last close {_code(_fmt_price(a['close']))}"
+                for i, a in enumerate(alerts, 1)]
+        lines.append(f"🆕 <b>Today's picks ({len(alerts)})</b>\n" + "\n".join(rows))
+    else:
+        lines.append("🆕 No new picks — today's top 5 were all alerted in the last 21 trading days.")
+    if data.get("repeat"):
+        lines.append(f"<i>Still in their 21-day window (not re-alerted): {_e(', '.join(data['repeat']))}</i>")
+    ent = data.get("entries", [])
+    if ent:
+        lines.append("📥 <b>Bought (paper)</b>: " + _e(", ".join(f"{e['sym']} @ ₹{e['entry']:,.2f}" for e in ent)))
+    ex = data.get("exits", [])
+    if ex:
+        why = {"target": "target", "time": "21 days"}
+        lines.append("📤 <b>Sold (paper)</b>: " + _e(", ".join(
+            f"{t['sym']} {t['pnl_pct']:+.1f}% ({why.get(t['why'], t['why'])})" for t in ex)))
+    sk = data.get("skipped", [])
+    if sk:
+        lines.append("<i>Not bought: " + _e(", ".join(f"{s['sym']} ({s['why']})" for s in sk)) + "</i>")
+    eq, bs = bk.get("equity", 0.0), bk.get("basket", 0.0)
+    book_line = (f"📒 <b>Paper book</b> since {_e(bk.get('start', '?'))}: ₹{eq / 1e5:,.2f}L "
+                 f"({(eq / 1e6 - 1) * 100:+.1f}%) vs universe basket ₹{bs / 1e5:,.2f}L | "
+                 f"{len(bk.get('positions', []))}/{bk.get('slots', 30)} open | drawdown {bk.get('dd', 0) * 100:.1f}%")
+    if bk.get("closed"):
+        book_line += (f"\nClosed trades: {bk['closed']}, avg {bk['closed_avg']:+.2f}%, "
+                      f"hit target {bk['closed_hit'] * 100:.0f}%")
+    lines.append(book_line)
+    if not bk.get("killed"):
+        x6 = bk.get("excess_6m")
+        if bk.get("warn"):
+            lines.append(f"🚦 ⚠️ <b>WATCH</b>: 6-month return vs basket {x6 * 100:+.1f}% (backtest's worst 5% "
+                         f"of windows were below −16%; stop at −34% or drawdown −38%)")
+        else:
+            lines.append("🚦 Kill switch: OK (stops at drawdown −38% or 6-month return vs basket −34%)")
+    if data.get("bars_processed", 1) > 1:
+        lines.append(f"<i>Caught up {data['bars_processed']} trading days in this run.</i>")
+    if data.get("missing"):
+        lines.append(f"❗ <i>Missing BSE files for {_e(', '.join(data['missing']))} — features may be off.</i>")
+    if mdl.get("stale"):
+        lines.append(f"⚙️ <b>Model is stale</b> (trained to {_e(mdl.get('train_last', '?'))}) — retrain due.")
+    lines.append(
+        "<i>Backtest 2014–26, out of sample: +2.4%/trade after costs, ₹10L → ₹174L, worst drawdown −38%. "
+        "Only ~11% of picks hit +27.5%; the money is in the average, so expect long losing stretches.</i>\n"
+        "⚠️ <i>Not investment advice. Paper only.</i>")
+    return "\n\n".join(lines)
+
+
 # ── message builder ───────────────────────────────────────────────────────────
 
 def _build_message(watchlist_data: dict) -> str:
@@ -717,7 +785,7 @@ def _build_message(watchlist_data: dict) -> str:
 
         if not buy_list and not sell_list and not phase_b_list and not pead_list and not fo_list:
             base = (
-                f"<b>NSE/BSE Stock Scanner — {_e(scan_date)}{time_str}</b>\n\n"
+                f"<b>NSE/BSE Stock Scanner — {_e(scan_date)}{time_str}</b>\n{_UNPROVEN}\n\n"
                 f"No qualifying candidates today ({total} screened). "
                 f"Nifty: {_e(nifty_ctx)}"
             )
@@ -737,7 +805,7 @@ def _build_message(watchlist_data: dict) -> str:
         # "no candidates" message, which would otherwise hide real signal.
         if not buy_list and not sell_list and not phase_b_list and pead_list:
             base = (
-                f"<b>NSE/BSE Stock Scanner — {_e(scan_date)}{time_str}</b>\n\n"
+                f"<b>NSE/BSE Stock Scanner — {_e(scan_date)}{time_str}</b>\n{_UNPROVEN}\n\n"
                 f"No qualifying candidates today ({total} screened). "
                 f"Nifty: {_e(nifty_ctx)}\n"
                 f"\n👁 <b>PEAD WATCH ({len(pead_list)} stocks)</b>\n"
@@ -776,7 +844,7 @@ def _build_message(watchlist_data: dict) -> str:
         if pct50 is not None and breadth_lbl:
             breadth_str += f" ({pct50}% >50DMA)"
         header = (
-            f"<b>NSE/BSE Stock Scanner — {_e(scan_date)}{time_str}</b>\n"
+            f"<b>NSE/BSE Stock Scanner — {_e(scan_date)}{time_str}</b>\n{_UNPROVEN}\n"
             f"<i>Nifty 50: {_e(nifty_ctx)}{nifty_arrow} | {total} stocks screened"
             f"{_e(fii_str)}{_e(gift_str)}{breadth_str}</i>\n"
             f"{'─' * 32}"
@@ -894,12 +962,12 @@ def _build_message(watchlist_data: dict) -> str:
 
     if not watchlist:
         return (
-            f"<b>NSE/BSE Stock Scanner — {_e(scan_date)}</b>\n\n"
+            f"<b>NSE/BSE Stock Scanner — {_e(scan_date)}</b>\n{_UNPROVEN}\n\n"
             f"No qualifying candidates today ({total} scanned)."
         )
 
     header = (
-        f"<b>NSE/BSE Stock Scanner — {_e(scan_date)}</b>\n"
+        f"<b>NSE/BSE Stock Scanner — {_e(scan_date)}</b>\n{_UNPROVEN}\n"
         f"<i>{len(watchlist)} picks from {total} candidates scanned</i>\n"
         f"{'─' * 32}"
     )
@@ -949,6 +1017,8 @@ def send_telegram_alert(watchlist_data: dict, mode: str = "eod") -> None:
         message = _build_factor_message(watchlist_data)
     elif mode == "scoreboard":
         message = _build_scoreboard_message(watchlist_data)
+    elif mode == "mover":
+        message = _build_mover_message(watchlist_data)
     else:
         message = _build_message(watchlist_data)
 
