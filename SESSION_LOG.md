@@ -42,7 +42,7 @@ volatility, not skill. Need ~4× more hits to reach 30%.
 
 ## SHIPPED (PAPER) 2026-11-30: R2 mover model, 15y BSE survivor-free test
 Research: `research/mover_15y/README.md` (scripts, PREREG, tables). Live: `scripts/mover_scan.py`
-(`.github/workflows/mover_scan.yml`, 08:00 IST), `src/mover_live.py`, `src/mover_book.py`,
+(`.github/workflows/mover_scan.yml`, 19:00 IST + 08:00 backup), `src/mover_live.py`, `src/mover_book.py`,
 model `models/mover_r2.{txt,json}`, book state `outputs/mover_book.json` (git-tracked).
 - The old 1-month GBM (`research/mover_model`) FAILS on 2014-26 survivor-free BSE data: 20.3% hit (2.76×
   random) but −0.30%/trade vs random +0.63%. The NSE +2.73% was survivor + bull bias. All 8 pre-registered
@@ -55,6 +55,38 @@ model `models/mover_r2.{txt,json}`, book state `outputs/mover_book.json` (git-tr
   −37.7% / −34.0%). Trailing the basket over 6 months happened in 26% of backtest windows, so it is only a warning.
 - Old scanner Telegram messages are now tagged 🧪 UNPROVEN. It is not switched off.
 - Verdict needs 6-12 months of paper. Do not move real money on it before then.
+- 2026-12-01: GitHub starts this repo's scheduled runs 10-13 h late (daily_scan logs); the 12-01 08:00 mover run
+  had not started by 21:25 IST. Main cron moved to 19:00 IST (late start still lands before the open); 08:00 kept as backup
+  (no new bar → exits quietly). The old scanner's "08:45 pre-market" runs actually land ~19:00 IST.
+- 2026-12-01 factor diagnostics (README "Factor diagnostics"): trend + short-term families carry it; dropping
+  volatility or price changes nothing beyond noise; fixed-weight rules lose (+0.37% excess vs +1.61%). Model unchanged.
+  10y to 2026-10: backtest 24.4% CAGR (≈19.6% after STCG) vs Nippon Small Cap 21.3% (≈19.9% after LTCG).
+
+## RESEARCH 2026-11-29: news / results / sector features do NOT improve the mover model
+Scripts: `research/mover_model/news/` (paths point at a scratchpad).
+Added 34 features to the mover-model panel, all known by close t: NSE filing counts
+by type (5d/20d, burst ratio), exchange price queries, days since last results,
+results-day reaction/gap and drift since, insider net buying (PIT), and sector
+momentum (20 most-correlated peers, re-picked yearly). Same rows/params/seed,
+quarterly walk-forward, signals 2023-01 → 2026-06 (filings cache ends 2026-07-05),
+top 5/day ≥ ₹5cr. Gate fixed in `wf_compare.py` before running.
+
+| | base hit | +news hit | random | base P&L | +news P&L | paired diff/day (NW t) |
+|---|---|---|---|---|---|---|
+| 1 month | 21.9% | 21.2% | 6.6% | +3.08% | +3.10% | +0.02 (0.05); 2025 −1.58 (t −2.3) |
+| 1 week | 25.2% | 25.8% | 6.6% | +0.14% | +0.31% | +0.18 (1.52); first-signal −0.26 (−1.29) |
+
+**Verdict: NO-ADOPT at both horizons.** The model uses them (12–20% of gain) but picks
+don't improve. Standalone (train 2021-10→2024-06 / unseen 2024-07→2026-06, excess vs
+same-day average): pre-results timing — nothing consistent; sector-peer momentum top
+quintile +0.41% / +0.40% per month (t 2.3 / 2.0), real but too small to move hits;
+**+8% day with no filing or query in 5 days → next week −1.39% / −1.29% (t −8.0 / −6.4),
+month −2.1% / −1.5%** (with own filing that day: ≈ flat) — Chan 2003 / Boudoukh holds in India.
+**Only usable piece:** drop 1-month picks that are such no-news spikes (3.1% of picks; they
+hit 9.9% vs 22.3%, P&L −1.50% vs +3.22%) → +0.17%/pick-day (NW t 2.49), positive all 4 years;
+6% cutoff +0.20 (t 2.51), 10% +0.06 (t 1.14). No help at 1 week (t 0.33). Small; candidate
+filter for the live model, not shipped. Base here (quarterly refit, train from 2021-10, no
+circuit skip) first-signal 17.1% / +1.52% — lower than the 11-12 monthly replay below.
 
 ## BACKTEST 2026-11-12: 1-month model replayed with live rules
 Monthly walk-forward (44 LightGBM fits, each trained only on labels matured

@@ -22,6 +22,10 @@ These scripts rebuild the panel from BSE bhavcopies, which include delisted stoc
 | combine | `combine.py UP DN OUTDIR` | R1 / R3 scores |
 | live parity | `parity.py REPO PANEL NSEI.csv PRED MONTH MODEL` | `src/mover_live.py` vs research |
 | movers bar | `topn.py`, `hit.py` | the top-50 mover thresholds over 15 years |
+| factor ablation | `abl15.py PANEL` | R2 refit yearly with one factor family dropped, plus a fixed-weight 3-factor rule |
+| factor weights | `shap15.py PANEL MODEL.txt ALERTS [n_dates]` | TreeSHAP weight and direction per factor |
+| by month | `mon15.py PANEL ALERTS...` | P&L and excess by calendar month |
+| trailing | `trail.py PANEL BOOK.pkl END` | 1/3/5/10-year CAGR vs basket and NIFTY, after-tax estimate |
 
 Rules (rep15 = `src/mover_book.py`):
 - signal at close, buy at the next open, top 5 per day, first signal only (no repeat within 21 bars);
@@ -84,6 +88,59 @@ Retrain each January:
 4. run `parity.py` on the latest month before committing.
 
 The scan warns when the model cutoff is more than 400 days old.
+
+## Factor diagnostics (2026-12-01, nothing changed in the shipped model)
+Weights (`shap15.py`, shipped model, 150 random dates): the share of the within-date spread of the score.
+Only this spread can change which 5 stocks rank top.
+
+| factor | weight | prefers |
+|---|---|---|
+| dist_52wh | 11.5% | near the 52-week high |
+| atr14 | 9.8% | low |
+| r250 | 6.5% | high |
+| month | 5.9% | mostly acts in Jan-Feb |
+| vol20 | 5.6% | low |
+| price | 5.2% | high |
+| r1, r5 | 3.4% each | low (short-term reversal) |
+
+Weight by family: trend 35%, volatility 22%, short-term 17%, regime 13%, volume 8%, price 5%.
+
+In Jan-Feb the picks turn defensive: atr14 at the 12th percentile, price at the 84th.
+They lose −0.90%/trade, but the same-day universe loses about −3%, so excess is +2.06% (t 2.8 by year).
+Without the month feature, Jan-Feb excess is +1.80%. Most of the switch comes from the market features.
+
+Ablation (`abl15.py`, yearly refit, 2014-01 to 2026-10, `rep15 top=5 book`).
+Δ = change in yearly excess vs shipped; t is paired over 13 years.
+
+| model | P&L/trade | excess | Δ (t) | ₹10L book | CAGR | max DD |
+|---|---|---|---|---|---|---|
+| shipped R2 | +2.44% | +1.61% | – | ₹196.2L | +26.0% | −33.7% |
+| − trend (13) | +2.13% | +1.28% | −0.36 (−1.8) | ₹138.9L | +22.6% | −34.7% |
+| − short-term (6) | +2.10% | +1.32% | −0.30 (−2.0) | ₹120.4L | +21.3% | −32.2% |
+| − month | +2.22% | +1.45% | −0.15 (−1.2) | ₹149.5L | +23.3% | −38.7% |
+| − volume (3) | +2.22% | +1.52% | −0.12 (−1.0) | ₹123.5L | +21.5% | −43.6% |
+| − regime (4) | +2.19% | +1.50% | −0.11 (−0.6) | ₹131.6L | +22.1% | −37.0% |
+| − volatility (5) | +2.58% | +1.71% | +0.11 (+0.8) | ₹216.1L | +26.9% | −32.9% |
+| − price | +2.37% | +1.68% | +0.05 (+0.3) | ₹204.6L | +26.4% | −37.1% |
+| rule: rank 52wh + r250 − atr14 | +1.18% | +0.37% | −1.26 (−3.2) | ₹22.9L | +6.6% | −30.6% |
+| r250 only | +1.64% | +0.96% | | ₹19.9L | +5.5% | −17.6% |
+| dist_52wh only | +1.05% | +0.46% | | ₹30.9L | +9.1% | −50.4% |
+
+Trend and short-term carry the model.
+Removing volatility or price makes no difference beyond noise; their information is also present in other factors.
+No ablation beats the shipped model beyond noise, so it stays.
+The fixed-weight rules lose, so the edge comes from interactions, as with the 2026-11 distilled rule.
+The single-factor books are under-invested: top-5 stays the same stocks and the no-repeat rule blocks them, averaging 8-14 positions of 30.
+
+Against real funds (`trail.py`, 10 years to 2026-10-30):
+- R2 book: 24.4% CAGR, max DD −33.7%. After 20% STCG on each up year (2016-25) it is ≈19.6%.
+- Nippon India Small Cap Direct: 21.3% (Advisorkhoj, 30 Oct 2026). After 12.5% LTCG at exit it is ≈19.9%.
+- Small-cap category average: 18.4%.
+- Nifty200 Momentum 30 TRI: 15.4%.
+- Same-stock EW basket: 11.5%.
+- NIFTY price: 10.3%.
+
+Before tax R2 leads, but it is a backtest. After tax it is about even with the best small-cap fund.
 
 ## Kill switch (calibrated on the monthly R2 book, not guessed)
 | rule | threshold | backtest |
