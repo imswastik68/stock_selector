@@ -1,8 +1,8 @@
 """Daily R2 mover paper run: BSE bhavcopy -> features -> model -> paper book -> Telegram.
 
-Runs before the open (08:00 IST). Processes every BSE bar since the last run
+Runs after the close (19:00 IST, 08:00 IST backup). Processes every BSE bar since the last run
 through the paper book (src/mover_book.py), then sends the top-5 picks from the
-latest close: buy at today's open, paper only. State: outputs/mover_book.json.
+latest close: buy at the next open, paper only. State: outputs/mover_book.json.
 
 usage: python scripts/mover_scan.py [--no-telegram]
 """

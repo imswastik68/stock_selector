@@ -1,11 +1,15 @@
 name: Mover Paper Scan
 
-# R2 mover model, paper only (research/mover_15y/README.md). Before the open it
+# R2 mover model, paper only (research/mover_15y/README.md). After the close it
 # runs every new BSE bar through the paper book, then sends the top-5 picks
 # from the latest close. Book state lives in git: outputs/mover_book.json.
+# GitHub starts this repo's scheduled runs 10-13 h late (logs, 2026-11-30), so
+# the main run is in the evening and a late start still lands before the open.
+# A run with no new bar exits quietly, so the morning backup is harmless.
 on:
   schedule:
-    - cron: "30 2 * * 1-5"   # 8:00 AM IST = 02:30 UTC, Mon-Fri
+    - cron: "30 13 * * 1-5"  # 7:00 PM IST = 13:30 UTC, Mon-Fri, after BSE publishes the bhavcopy
+    - cron: "30 2 * * 1-5"   # 8:00 AM IST = 02:30 UTC, Mon-Fri, backup
   workflow_dispatch:
 
 permissions:
