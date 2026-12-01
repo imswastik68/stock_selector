@@ -12236,7 +12236,14 @@
       ],
       "score": 8,
       "regime": "ranging",
-      "nifty_at_emission": 25291.1
+      "nifty_at_emission": 25291.1,
+      "fwd_5d": -9.56,
+      "fwd_10d": NaN,
+      "fwd_20d": null,
+      "nifty_fwd_10d": null,
+      "abnormal_10d": null,
+      "abnormal_10d_stress": null,
+      "realized_return_pct": -10.76
     },
     "TANLA.NS": {
       "direction": "buy",
@@ -12263,7 +12270,14 @@
       ],
       "score": 11,
       "regime": "ranging",
-      "nifty_at_emission": 25291.1
+      "nifty_at_emission": 25291.1,
+      "fwd_5d": -3.25,
+      "fwd_10d": NaN,
+      "fwd_20d": null,
+      "nifty_fwd_10d": null,
+      "abnormal_10d": null,
+      "abnormal_10d_stress": null,
+      "realized_return_pct": -9.04
     },
     "MBAPL.NS": {
       "direction": "buy",
@@ -12288,7 +12302,14 @@
       ],
       "score": 9,
       "regime": "ranging",
-      "nifty_at_emission": 25291.1
+      "nifty_at_emission": 25291.1,
+      "fwd_5d": -1.37,
+      "fwd_10d": NaN,
+      "fwd_20d": null,
+      "nifty_fwd_10d": null,
+      "abnormal_10d": null,
+      "abnormal_10d_stress": null,
+      "realized_return_pct": null
     },
     "ALGOQUANT.NS": {
       "direction": "buy",
@@ -12313,7 +12334,14 @@
       ],
       "score": 9,
       "regime": "ranging",
-      "nifty_at_emission": 25291.1
+      "nifty_at_emission": 25291.1,
+      "fwd_5d": -1.92,
+      "fwd_10d": NaN,
+      "fwd_20d": null,
+      "nifty_fwd_10d": null,
+      "abnormal_10d": null,
+      "abnormal_10d_stress": null,
+      "realized_return_pct": -8.41
     },
     "KRISHANA.NS": {
       "direction": "buy",
@@ -12338,7 +12366,14 @@
       ],
       "score": 8,
       "regime": "ranging",
-      "nifty_at_emission": 25291.1
+      "nifty_at_emission": 25291.1,
+      "fwd_5d": -1.03,
+      "fwd_10d": NaN,
+      "fwd_20d": null,
+      "nifty_fwd_10d": null,
+      "abnormal_10d": null,
+      "abnormal_10d_stress": null,
+      "realized_return_pct": null
     }
   },
   "2026-11-17": {
