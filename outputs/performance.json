@@ -13942,5 +13942,130 @@
       "regime": "uptrend",
       "nifty_at_emission": 25618.4
     }
+  },
+  "2026-12-03": {
+    "HALDYNGL.NS": {
+      "direction": "buy",
+      "entry": 164.96,
+      "entry_lo": 159.71,
+      "entry_hi": 168.61,
+      "stop_loss": 146.35,
+      "target_1": 190.87,
+      "target_2": 208.68,
+      "outcome": "open",
+      "outcome_date": null,
+      "exit_policy": "time_10d",
+      "eval_method": "next_day_zone_v2",
+      "big_mover": true,
+      "instrument": "cash_equity",
+      "active_signals": [
+        "actual_52w_breakout",
+        "near_52w_high",
+        "rsi_momentum",
+        "rs_vs_nifty"
+      ],
+      "score": 6,
+      "regime": "uptrend",
+      "nifty_at_emission": 25893.25
+    },
+    "DSKULKARNI.NS": {
+      "direction": "buy",
+      "entry": 56.15,
+      "entry_lo": 54.61,
+      "entry_hi": 55.49,
+      "stop_loss": 53.31,
+      "target_1": 57.66,
+      "target_2": 59.4,
+      "outcome": "open",
+      "outcome_date": null,
+      "exit_policy": "time_10d",
+      "eval_method": "next_day_zone_v2",
+      "big_mover": false,
+      "instrument": "cash_equity",
+      "active_signals": [
+        "actual_52w_breakout",
+        "near_52w_high",
+        "rs_quality_strong",
+        "rs_vs_nifty",
+        "weekly_trend_aligned"
+      ],
+      "score": 6,
+      "regime": "uptrend",
+      "nifty_at_emission": 25893.25
+    },
+    "SWARAJ.NS": {
+      "direction": "buy",
+      "entry": 440.35,
+      "entry_lo": 410.33,
+      "entry_hi": 428.67,
+      "stop_loss": 382.83,
+      "target_1": 474.51,
+      "target_2": 511.18,
+      "outcome": "open",
+      "outcome_date": null,
+      "exit_policy": "time_10d",
+      "eval_method": "next_day_zone_v2",
+      "big_mover": false,
+      "instrument": "cash_equity",
+      "active_signals": [
+        "actual_52w_breakout",
+        "near_52w_high",
+        "rsi_momentum",
+        "rs_vs_nifty",
+        "weekly_trend_aligned"
+      ],
+      "score": 6,
+      "regime": "uptrend",
+      "nifty_at_emission": 25893.25
+    },
+    "HALDER.NS": {
+      "direction": "buy",
+      "entry": 356.95,
+      "entry_lo": 343.74,
+      "entry_hi": 359.56,
+      "stop_loss": 320.03,
+      "target_1": 399.08,
+      "target_2": 430.7,
+      "outcome": "open",
+      "outcome_date": null,
+      "exit_policy": "time_10d",
+      "eval_method": "next_day_zone_v2",
+      "big_mover": false,
+      "instrument": "cash_equity",
+      "active_signals": [
+        "actual_52w_breakout",
+        "near_52w_high",
+        "rs_vs_nifty",
+        "weekly_trend_aligned"
+      ],
+      "score": 6,
+      "regime": "uptrend",
+      "nifty_at_emission": 25893.25
+    },
+    "CRAFTSMAN.NS": {
+      "direction": "buy",
+      "entry": 12221.0,
+      "entry_lo": 11990.71,
+      "entry_hi": 12429.29,
+      "stop_loss": 11332.83,
+      "target_1": 13525.75,
+      "target_2": 14402.92,
+      "outcome": "open",
+      "outcome_date": null,
+      "exit_policy": "time_10d",
+      "eval_method": "next_day_zone_v2",
+      "big_mover": false,
+      "instrument": "cash_equity",
+      "active_signals": [
+        "actual_52w_breakout",
+        "near_52w_high",
+        "rsi_momentum",
+        "rs_vs_nifty",
+        "weekly_trend_aligned"
+      ],
+      "score": 6,
+      "regime": "uptrend",
+      "nifty_at_emission": 25893.25
+    }
   }
 }
