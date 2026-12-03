@@ -12559,7 +12559,14 @@
       ],
       "score": 8,
       "regime": "ranging",
-      "nifty_at_emission": 25227.95
+      "nifty_at_emission": 25227.95,
+      "fwd_5d": 9.56,
+      "fwd_10d": 19.28,
+      "fwd_20d": null,
+      "nifty_fwd_10d": 0.53,
+      "abnormal_10d": 18.75,
+      "abnormal_10d_stress": null,
+      "realized_return_pct": 15.45
     },
     "SGFIN.NS": {
       "direction": "buy",
@@ -12584,7 +12591,14 @@
       ],
       "score": 8,
       "regime": "ranging",
-      "nifty_at_emission": 25227.95
+      "nifty_at_emission": 25227.95,
+      "fwd_5d": -25.7,
+      "fwd_10d": -26.71,
+      "fwd_20d": null,
+      "nifty_fwd_10d": 0.53,
+      "abnormal_10d": -27.24,
+      "abnormal_10d_stress": null,
+      "realized_return_pct": -10.37
     },
     "LENSKART.NS": {
       "direction": "buy",
@@ -12609,7 +12623,14 @@
       ],
       "score": 8,
       "regime": "ranging",
-      "nifty_at_emission": 25227.95
+      "nifty_at_emission": 25227.95,
+      "fwd_5d": -2.39,
+      "fwd_10d": -2.99,
+      "fwd_20d": null,
+      "nifty_fwd_10d": 0.53,
+      "abnormal_10d": -3.52,
+      "abnormal_10d_stress": null,
+      "realized_return_pct": null
     },
     "BNALTD.NS": {
       "direction": "buy",
@@ -12633,7 +12654,14 @@
       ],
       "score": 8,
       "regime": "ranging",
-      "nifty_at_emission": 25227.95
+      "nifty_at_emission": 25227.95,
+      "fwd_5d": 3.47,
+      "fwd_10d": 23.2,
+      "fwd_20d": null,
+      "nifty_fwd_10d": 0.53,
+      "abnormal_10d": 22.67,
+      "abnormal_10d_stress": null,
+      "realized_return_pct": 5.06
     },
     "LICHSGFIN.NS": {
       "direction": "buy",
@@ -12659,7 +12687,14 @@
       ],
       "score": 6,
       "regime": "ranging",
-      "nifty_at_emission": 25227.95
+      "nifty_at_emission": 25227.95,
+      "fwd_5d": -2.55,
+      "fwd_10d": -2.88,
+      "fwd_20d": null,
+      "nifty_fwd_10d": 0.53,
+      "abnormal_10d": -3.41,
+      "abnormal_10d_stress": null,
+      "realized_return_pct": null
     }
   },
   "2026-11-19": {
