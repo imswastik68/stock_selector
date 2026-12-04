@@ -12724,7 +12724,14 @@
       ],
       "score": 13,
       "regime": "ranging",
-      "nifty_at_emission": 25514.3
+      "nifty_at_emission": 25514.3,
+      "fwd_5d": 2.38,
+      "fwd_10d": NaN,
+      "fwd_20d": null,
+      "nifty_fwd_10d": null,
+      "abnormal_10d": null,
+      "abnormal_10d_stress": null,
+      "realized_return_pct": null
     },
     "LICHSGFIN.NS": {
       "direction": "buy",
@@ -12781,7 +12788,14 @@
       ],
       "score": 9,
       "regime": "ranging",
-      "nifty_at_emission": 25514.3
+      "nifty_at_emission": 25514.3,
+      "fwd_5d": 2.05,
+      "fwd_10d": NaN,
+      "fwd_20d": null,
+      "nifty_fwd_10d": null,
+      "abnormal_10d": null,
+      "abnormal_10d_stress": null,
+      "realized_return_pct": null
     },
     "JYOTIRES.NS": {
       "direction": "buy",
@@ -12836,7 +12850,14 @@
       ],
       "score": 9,
       "regime": "ranging",
-      "nifty_at_emission": 25514.3
+      "nifty_at_emission": 25514.3,
+      "fwd_5d": -1.07,
+      "fwd_10d": NaN,
+      "fwd_20d": null,
+      "nifty_fwd_10d": null,
+      "abnormal_10d": null,
+      "abnormal_10d_stress": null,
+      "realized_return_pct": null
     }
   },
   "2026-11-20": {
