@@ -264,8 +264,8 @@ is 55 observations, not 10,743.
      the EOD scan). Edit the script if the content needs to change. -->
 _(as of 2026-12-08, auto-generated)_
 
-- **Last commit at log time:** ccf7d9f 2026-12-08.
-- **Score IC:** 72 days recorded (needs 30), mean IC 0.0247, t=1.81, verdict **WEAK**.
+- **Last commit at log time:** bd6b313 2026-12-08.
+- **Score IC:** 72 days recorded (needs 30), mean IC 0.0188, t=1.43, verdict **WEAK**.
 - **Momentum gate:** PAPER-ONLY -- no momentum strategy has passed the multi-split ship gate — PAPER-ONLY (outputs/factor_backtest.json)
 - **Portfolio:** equity 1092932.8, cash 23315.699999999983, 4 open holdings: SPECTRUM.NS, TANLA.NS, MBAPL.NS, ALGOQUANT.NS.
 <!-- AUTO-GENERATED:END -->
