@@ -13524,7 +13524,7 @@
       "stop_loss": 307.56,
       "target_1": 396.03,
       "target_2": 431.41,
-      "outcome": "open",
+      "outcome": "timeout",
       "outcome_date": "2026-12-11",
       "exit_policy": "time_10d",
       "eval_method": "next_day_zone_v2",
@@ -13622,7 +13622,7 @@
       "stop_loss": 132.11,
       "target_1": 167.04,
       "target_2": 181.01,
-      "outcome": "open",
+      "outcome": "timeout",
       "outcome_date": "2026-12-11",
       "exit_policy": "time_10d",
       "eval_method": "next_day_zone_v2",
@@ -13654,7 +13654,7 @@
       "stop_loss": 217.38,
       "target_1": 272.46,
       "target_2": 294.49,
-      "outcome": "open",
+      "outcome": "timeout",
       "outcome_date": "2026-12-11",
       "exit_policy": "time_10d",
       "eval_method": "next_day_zone_v2",
@@ -13704,7 +13704,14 @@
       ],
       "score": 9,
       "regime": "ranging",
-      "nifty_at_emission": 25607.2
+      "nifty_at_emission": 25607.2,
+      "fwd_5d": 5.09,
+      "fwd_10d": NaN,
+      "fwd_20d": null,
+      "nifty_fwd_10d": -0.87,
+      "abnormal_10d": NaN,
+      "abnormal_10d_stress": null,
+      "realized_return_pct": null
     },
     "ARIS.NS": {
       "direction": "buy",
@@ -13785,7 +13792,14 @@
       ],
       "score": 6,
       "regime": "ranging",
-      "nifty_at_emission": 25607.2
+      "nifty_at_emission": 25607.2,
+      "fwd_5d": -0.28,
+      "fwd_10d": NaN,
+      "fwd_20d": null,
+      "nifty_fwd_10d": -0.87,
+      "abnormal_10d": NaN,
+      "abnormal_10d_stress": null,
+      "realized_return_pct": null
     },
     "DLF.NS": {
       "direction": "buy",
@@ -13811,7 +13825,14 @@
       ],
       "score": 6,
       "regime": "ranging",
-      "nifty_at_emission": 25607.2
+      "nifty_at_emission": 25607.2,
+      "fwd_5d": -1.1,
+      "fwd_10d": NaN,
+      "fwd_20d": null,
+      "nifty_fwd_10d": -0.87,
+      "abnormal_10d": NaN,
+      "abnormal_10d_stress": null,
+      "realized_return_pct": null
     }
   },
   "2026-11-30": {
@@ -15089,6 +15110,135 @@
       "score": 4,
       "regime": "uptrend",
       "nifty_at_emission": 25730.65
+    }
+  },
+  "2026-12-12": {
+    "GAIL.NS": {
+      "direction": "buy",
+      "entry": 201.38,
+      "entry_lo": 199.21,
+      "entry_hi": 203.55,
+      "stop_loss": 192.68,
+      "target_1": 214.43,
+      "target_2": 223.13,
+      "outcome": "open",
+      "outcome_date": null,
+      "exit_policy": "time_10d",
+      "eval_method": "next_day_zone_v2",
+      "big_mover": false,
+      "instrument": "cash_equity",
+      "active_signals": [
+        "actual_52w_breakout",
+        "near_52w_high",
+        "rsi_bearish_div",
+        "rsi_momentum",
+        "rs_vs_nifty",
+        "options_short_covering",
+        "weekly_trend_aligned"
+      ],
+      "score": 11,
+      "regime": "uptrend",
+      "nifty_at_emission": 25921.8
+    },
+    "KAPSTON.NS": {
+      "direction": "buy",
+      "entry": 152.15,
+      "entry_lo": 149.15,
+      "entry_hi": 155.15,
+      "stop_loss": 140.15,
+      "target_1": 170.15,
+      "target_2": 182.15,
+      "outcome": "open",
+      "outcome_date": null,
+      "exit_policy": "time_10d",
+      "eval_method": "next_day_zone_v2",
+      "big_mover": false,
+      "instrument": "cash_equity",
+      "active_signals": [
+        "actual_52w_breakout",
+        "near_52w_high",
+        "rsi_bearish_div",
+        "rs_quality_strong",
+        "rs_vs_nifty",
+        "weekly_trend_aligned"
+      ],
+      "score": 9,
+      "regime": "uptrend",
+      "nifty_at_emission": 25921.8
+    },
+    "NH.NS": {
+      "direction": "buy",
+      "entry": 2089.5,
+      "entry_lo": 2064.43,
+      "entry_hi": 2114.57,
+      "stop_loss": 1989.2,
+      "target_1": 2239.94,
+      "target_2": 2340.24,
+      "outcome": "open",
+      "outcome_date": null,
+      "exit_policy": "time_10d",
+      "eval_method": "next_day_zone_v2",
+      "big_mover": false,
+      "instrument": "cash_equity",
+      "active_signals": [
+        "actual_52w_breakout",
+        "near_52w_high",
+        "rsi_momentum",
+        "rs_vs_nifty",
+        "weekly_trend_aligned"
+      ],
+      "score": 9,
+      "regime": "uptrend",
+      "nifty_at_emission": 25921.8
+    },
+    "DHOOTTRANS.NS": {
+      "direction": "buy",
+      "entry": 1749.8,
+      "entry_lo": 1714.04,
+      "entry_hi": 1785.56,
+      "stop_loss": 1606.77,
+      "target_1": 1964.34,
+      "target_2": 2107.37,
+      "outcome": "open",
+      "outcome_date": null,
+      "exit_policy": "time_10d",
+      "eval_method": "next_day_zone_v2",
+      "big_mover": false,
+      "instrument": "cash_equity",
+      "active_signals": [
+        "actual_52w_breakout",
+        "near_52w_high",
+        "rsi_momentum",
+        "rs_vs_nifty"
+      ],
+      "score": 9,
+      "regime": "uptrend",
+      "nifty_at_emission": 25921.8
+    },
+    "NRL.NS": {
+      "direction": "buy",
+      "entry": 212.15,
+      "entry_lo": 207.27,
+      "entry_hi": 217.03,
+      "stop_loss": 192.62,
+      "target_1": 241.44,
+      "target_2": 260.97,
+      "outcome": "open",
+      "outcome_date": null,
+      "exit_policy": "time_10d",
+      "eval_method": "next_day_zone_v2",
+      "big_mover": false,
+      "instrument": "cash_equity",
+      "active_signals": [
+        "actual_52w_breakout",
+        "near_52w_high",
+        "rsi_momentum",
+        "rs_vs_nifty",
+        "weekly_trend_aligned"
+      ],
+      "score": 9,
+      "regime": "uptrend",
+      "nifty_at_emission": 25921.8
     }
   }
 }

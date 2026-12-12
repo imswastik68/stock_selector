@@ -1,0 +1,1428 @@
+{
+  "scan_date": "2026-12-12",
+  "n": 237,
+  "rows": [
+    {
+      "ticker": "CAMLINFINE.NS",
+      "score": -8,
+      "close": 70.9000015258789,
+      "qualified": false
+    },
+    {
+      "ticker": "CONCOR.NS",
+      "score": -5,
+      "close": 405.45,
+      "qualified": false
+    },
+    {
+      "ticker": "NARMADA.NS",
+      "score": 0,
+      "close": 10.45,
+      "qualified": false
+    },
+    {
+      "ticker": "ORCHASP.NS",
+      "score": -5,
+      "close": 1.9800000190734863,
+      "qualified": false
+    },
+    {
+      "ticker": "GLOBECIVIL.NS",
+      "score": -6,
+      "close": 36.77000045776367,
+      "qualified": false
+    },
+    {
+      "ticker": "INVPRECQ.NS",
+      "score": -3,
+      "close": 1535.4000244140625,
+      "qualified": false
+    },
+    {
+      "ticker": "CARBORUNIV.NS",
+      "score": -6,
+      "close": 1035.199951171875,
+      "qualified": false
+    },
+    {
+      "ticker": "POCL.NS",
+      "score": -5,
+      "close": 348.25,
+      "qualified": false
+    },
+    {
+      "ticker": "ROSSTECH.NS",
+      "score": 6,
+      "close": 1667.4,
+      "qualified": true
+    },
+    {
+      "ticker": "DEVYANI.NS",
+      "score": -6,
+      "close": 124.91999816894531,
+      "qualified": false
+    },
+    {
+      "ticker": "MAWANASUG.NS",
+      "score": 3,
+      "close": 174.11,
+      "qualified": true
+    },
+    {
+      "ticker": "ALBERTDAVD.NS",
+      "score": -6,
+      "close": 790.0999755859375,
+      "qualified": false
+    },
+    {
+      "ticker": "KEYFINSERV.NS",
+      "score": -9,
+      "close": 236.11000061035156,
+      "qualified": false
+    },
+    {
+      "ticker": "FLUOROCHEM.NS",
+      "score": 3,
+      "close": 5536.8,
+      "qualified": true
+    },
+    {
+      "ticker": "LINCOLN.NS",
+      "score": -6,
+      "close": 511.95001220703125,
+      "qualified": false
+    },
+    {
+      "ticker": "GAIL.NS",
+      "score": 11,
+      "close": 201.38,
+      "qualified": true
+    },
+    {
+      "ticker": "VIVIMEDLAB.NS",
+      "score": -10,
+      "close": 7.349999904632568,
+      "qualified": false
+    },
+    {
+      "ticker": "JSWENERGY.NS",
+      "score": -6,
+      "close": 478.29998779296875,
+      "qualified": false
+    },
+    {
+      "ticker": "BHAGCHEM.NS",
+      "score": -6,
+      "close": 171.25999450683594,
+      "qualified": false
+    },
+    {
+      "ticker": "ARIHANTSUP.NS",
+      "score": -19,
+      "close": 175.72000122070312,
+      "qualified": false
+    },
+    {
+      "ticker": "KAPSTON.NS",
+      "score": 9,
+      "close": 152.15,
+      "qualified": true
+    },
+    {
+      "ticker": "SUDARSHAN.NS",
+      "score": -9,
+      "close": 29.709999084472656,
+      "qualified": false
+    },
+    {
+      "ticker": "MUFIN.NS",
+      "score": -2,
+      "close": 134.14999389648438,
+      "qualified": false
+    },
+    {
+      "ticker": "MITTAL.NS",
+      "score": -5,
+      "close": 0.8199999928474426,
+      "qualified": false
+    },
+    {
+      "ticker": "SBGLP.NS",
+      "score": -10,
+      "close": 20.65999984741211,
+      "qualified": false
+    },
+    {
+      "ticker": "UNIVPHOTO.NS",
+      "score": -6,
+      "close": 535.1500244140625,
+      "qualified": false
+    },
+    {
+      "ticker": "SHALPAINTS.NS",
+      "score": 5,
+      "close": 133.38,
+      "qualified": true
+    },
+    {
+      "ticker": "DHARAN.NS",
+      "score": -20,
+      "close": 0.09000000357627869,
+      "qualified": false
+    },
+    {
+      "ticker": "TRAVELFOOD.NS",
+      "score": -4,
+      "close": 1129.699951171875,
+      "qualified": false
+    },
+    {
+      "ticker": "TFCILTD.NS",
+      "score": 3,
+      "close": 172.57,
+      "qualified": true
+    },
+    {
+      "ticker": "UJJIVANSFB.NS",
+      "score": 0,
+      "close": 52.22,
+      "qualified": false
+    },
+    {
+      "ticker": "VINEETLAB.NS",
+      "score": -6,
+      "close": 36.72999954223633,
+      "qualified": false
+    },
+    {
+      "ticker": "VMM.NS",
+      "score": -5,
+      "close": 84.2,
+      "qualified": false
+    },
+    {
+      "ticker": "VMSTMT.NS",
+      "score": -10,
+      "close": 38.18000030517578,
+      "qualified": false
+    },
+    {
+      "ticker": "USHAMART.NS",
+      "score": -5,
+      "close": 442.95001220703125,
+      "qualified": false
+    },
+    {
+      "ticker": "PNCINFRA.NS",
+      "score": 0,
+      "close": 116.3,
+      "qualified": false
+    },
+    {
+      "ticker": "PALASHSECU.NS",
+      "score": 0,
+      "close": 80.14,
+      "qualified": false
+    },
+    {
+      "ticker": "CORALFINAC.NS",
+      "score": -10,
+      "close": 27.209999084472656,
+      "qualified": false
+    },
+    {
+      "ticker": "SFCTECH.NS",
+      "score": -5,
+      "close": 423.70001220703125,
+      "qualified": false
+    },
+    {
+      "ticker": "DRREDDY.NS",
+      "score": 3,
+      "close": 1417.0,
+      "qualified": true
+    },
+    {
+      "ticker": "ASIANTILES.NS",
+      "score": 0,
+      "close": 39.35,
+      "qualified": false
+    },
+    {
+      "ticker": "LINC.NS",
+      "score": -10,
+      "close": 84.8499984741211,
+      "qualified": false
+    },
+    {
+      "ticker": "ABANSENT.NS",
+      "score": -6,
+      "close": 27.81999969482422,
+      "qualified": false
+    },
+    {
+      "ticker": "OBCL.NS",
+      "score": 3,
+      "close": 59.01,
+      "qualified": true
+    },
+    {
+      "ticker": "DJML.NS",
+      "score": -10,
+      "close": 69.23999786376953,
+      "qualified": false
+    },
+    {
+      "ticker": "NICCOPAR.NS",
+      "score": -10,
+      "close": 69.30000305175781,
+      "qualified": false
+    },
+    {
+      "ticker": "PTL.NS",
+      "score": -10,
+      "close": 38.79999923706055,
+      "qualified": false
+    },
+    {
+      "ticker": "SHILGRAVQ.NS",
+      "score": 0,
+      "close": 128.72,
+      "qualified": false
+    },
+    {
+      "ticker": "THEINVEST.NS",
+      "score": 0,
+      "close": 82.16,
+      "qualified": false
+    },
+    {
+      "ticker": "NH.NS",
+      "score": 9,
+      "close": 2089.5,
+      "qualified": true
+    },
+    {
+      "ticker": "RMDRIP.NS",
+      "score": -8,
+      "close": 20.360000610351562,
+      "qualified": false
+    },
+    {
+      "ticker": "SAIL.NS",
+      "score": -10,
+      "close": 158.74000549316406,
+      "qualified": false
+    },
+    {
+      "ticker": "MANOMAY.NS",
+      "score": 3,
+      "close": 277.75,
+      "qualified": true
+    },
+    {
+      "ticker": "ARKADE.NS",
+      "score": -4,
+      "close": 120.94000244140625,
+      "qualified": false
+    },
+    {
+      "ticker": "DHARMAJ.NS",
+      "score": -10,
+      "close": 242.07000732421875,
+      "qualified": false
+    },
+    {
+      "ticker": "MANAKSTEEL.NS",
+      "score": 3,
+      "close": 159.04,
+      "qualified": true
+    },
+    {
+      "ticker": "CMLL.NS",
+      "score": 3,
+      "close": 610.8,
+      "qualified": true
+    },
+    {
+      "ticker": "SYMBIOTEC.NS",
+      "score": -6,
+      "close": 1537.300048828125,
+      "qualified": false
+    },
+    {
+      "ticker": "SHRIPISTON.NS",
+      "score": -1,
+      "close": 4267.7001953125,
+      "qualified": false
+    },
+    {
+      "ticker": "SUNDRMFAST.NS",
+      "score": -6,
+      "close": 1016.7000122070312,
+      "qualified": false
+    },
+    {
+      "ticker": "RAJESHEXPO.NS",
+      "score": 0,
+      "close": 39.94,
+      "qualified": false
+    },
+    {
+      "ticker": "CELEBRITY.NS",
+      "score": -4,
+      "close": 6.0,
+      "qualified": false
+    },
+    {
+      "ticker": "QUICKHEAL.NS",
+      "score": -6,
+      "close": 224.64999389648438,
+      "qualified": false
+    },
+    {
+      "ticker": "CROMPTON.NS",
+      "score": -6,
+      "close": 193.1199951171875,
+      "qualified": false
+    },
+    {
+      "ticker": "RALLIS.NS",
+      "score": -11,
+      "close": 177.80999755859375,
+      "qualified": false
+    },
+    {
+      "ticker": "APOLLOTYRE.NS",
+      "score": -2,
+      "close": 435.70001220703125,
+      "qualified": false
+    },
+    {
+      "ticker": "JMFINANCIL.NS",
+      "score": 2,
+      "close": 108.18,
+      "qualified": true
+    },
+    {
+      "ticker": "JAYAGROGN.NS",
+      "score": 3,
+      "close": 253.64,
+      "qualified": true
+    },
+    {
+      "ticker": "NATHBIOGEN.NS",
+      "score": 0,
+      "close": 128.91,
+      "qualified": false
+    },
+    {
+      "ticker": "BEARDSELL.NS",
+      "score": 0,
+      "close": 31.780000686645508,
+      "qualified": false
+    },
+    {
+      "ticker": "EASTSILK.NS",
+      "score": -3,
+      "close": 115.73999786376953,
+      "qualified": false
+    },
+    {
+      "ticker": "EUROTEXIND.NS",
+      "score": -6,
+      "close": 12.460000038146973,
+      "qualified": false
+    },
+    {
+      "ticker": "TRANSCOR.NS",
+      "score": 0,
+      "close": 22.05,
+      "qualified": false
+    },
+    {
+      "ticker": "TEAMGTY.NS",
+      "score": 0,
+      "close": 219.96,
+      "qualified": false
+    },
+    {
+      "ticker": "BRAHMINFRA.NS",
+      "score": 0,
+      "close": 130.97,
+      "qualified": false
+    },
+    {
+      "ticker": "ABMKNO.NS",
+      "score": -6,
+      "close": 170.58999633789062,
+      "qualified": false
+    },
+    {
+      "ticker": "ZETWERK.NS",
+      "score": -2,
+      "close": 203.00999450683594,
+      "qualified": false
+    },
+    {
+      "ticker": "RELTD.NS",
+      "score": -10,
+      "close": 132.91000366210938,
+      "qualified": false
+    },
+    {
+      "ticker": "CONSOFINVT.NS",
+      "score": -10,
+      "close": 320.04998779296875,
+      "qualified": false
+    },
+    {
+      "ticker": "ORCHPHARMA.NS",
+      "score": 7,
+      "close": 1121.05,
+      "qualified": true
+    },
+    {
+      "ticker": "BENARAS.NS",
+      "score": 2,
+      "close": 10203.0,
+      "qualified": true
+    },
+    {
+      "ticker": "BANARBEADS.NS",
+      "score": 2,
+      "close": 103.19,
+      "qualified": true
+    },
+    {
+      "ticker": "AXTEL.NS",
+      "score": -4,
+      "close": 343.8,
+      "qualified": false
+    },
+    {
+      "ticker": "CENTURYPLY.NS",
+      "score": 0,
+      "close": 622.3,
+      "qualified": false
+    },
+    {
+      "ticker": "PFIZER.NS",
+      "score": -3,
+      "close": 3744.800048828125,
+      "qualified": false
+    },
+    {
+      "ticker": "AXISBANK.NS",
+      "score": 3,
+      "close": 1424.0,
+      "qualified": true
+    },
+    {
+      "ticker": "LIBAS.NS",
+      "score": 1,
+      "close": 9.93,
+      "qualified": false
+    },
+    {
+      "ticker": "VADILENT.NS",
+      "score": -5,
+      "close": 8500.0,
+      "qualified": false
+    },
+    {
+      "ticker": "RELCHEMQ.NS",
+      "score": -10,
+      "close": 127.69999694824219,
+      "qualified": false
+    },
+    {
+      "ticker": "JSWINFRA.NS",
+      "score": -5,
+      "close": 329.1000061035156,
+      "qualified": false
+    },
+    {
+      "ticker": "JUBLPHARMA.NS",
+      "score": 1,
+      "close": 1069.949951171875,
+      "qualified": false
+    },
+    {
+      "ticker": "RAILTEL.NS",
+      "score": -6,
+      "close": 242.9499969482422,
+      "qualified": false
+    },
+    {
+      "ticker": "QUINTEGRA.NS",
+      "score": 6,
+      "close": 5.32,
+      "qualified": true
+    },
+    {
+      "ticker": "MBLINFRA.NS",
+      "score": -6,
+      "close": 21.489999771118164,
+      "qualified": false
+    },
+    {
+      "ticker": "DAICHI.NS",
+      "score": 0,
+      "close": 275.05,
+      "qualified": false
+    },
+    {
+      "ticker": "SUPREMEIND.NS",
+      "score": -5,
+      "close": 3060.0,
+      "qualified": false
+    },
+    {
+      "ticker": "CSM.NS",
+      "score": -5,
+      "close": 77.07,
+      "qualified": false
+    },
+    {
+      "ticker": "FAZE3Q.NS",
+      "score": -2,
+      "close": 585.5999755859375,
+      "qualified": false
+    },
+    {
+      "ticker": "GICHSGFIN.NS",
+      "score": 0,
+      "close": 123.41,
+      "qualified": false
+    },
+    {
+      "ticker": "PODDARMENT.NS",
+      "score": -10,
+      "close": 243.88999938964844,
+      "qualified": false
+    },
+    {
+      "ticker": "BELDING.NS",
+      "score": -10,
+      "close": 700.6500244140625,
+      "qualified": false
+    },
+    {
+      "ticker": "ORICONENT.NS",
+      "score": -4,
+      "close": 52.93000030517578,
+      "qualified": false
+    },
+    {
+      "ticker": "COASTCORP.NS",
+      "score": -10,
+      "close": 32.97999954223633,
+      "qualified": false
+    },
+    {
+      "ticker": "BURNPUR.NS",
+      "score": 0,
+      "close": 10.4,
+      "qualified": false
+    },
+    {
+      "ticker": "VAML.NS",
+      "score": 3,
+      "close": 378.65,
+      "qualified": true
+    },
+    {
+      "ticker": "PRUDENT.NS",
+      "score": -3,
+      "close": 2772.0,
+      "qualified": false
+    },
+    {
+      "ticker": "SRD.NS",
+      "score": -6,
+      "close": 45.560001373291016,
+      "qualified": false
+    },
+    {
+      "ticker": "FIVESTAR.NS",
+      "score": -6,
+      "close": 368.8999938964844,
+      "qualified": false
+    },
+    {
+      "ticker": "CEATLTD.NS",
+      "score": -2,
+      "close": 3570.10009765625,
+      "qualified": false
+    },
+    {
+      "ticker": "INDIGO.NS",
+      "score": 3,
+      "close": 5664.0,
+      "qualified": true
+    },
+    {
+      "ticker": "VOITHPAPR.NS",
+      "score": 1,
+      "close": 1326.5,
+      "qualified": false
+    },
+    {
+      "ticker": "ANIKINDS.NS",
+      "score": -6,
+      "close": 37.65999984741211,
+      "qualified": false
+    },
+    {
+      "ticker": "TRITONV.NS",
+      "score": -7,
+      "close": 1201.5,
+      "qualified": false
+    },
+    {
+      "ticker": "INOXWIND.NS",
+      "score": -5,
+      "close": 50.66,
+      "qualified": false
+    },
+    {
+      "ticker": "MARKSANS.NS",
+      "score": -6,
+      "close": 275.8500061035156,
+      "qualified": false
+    },
+    {
+      "ticker": "PBMPOLY.NS",
+      "score": 0,
+      "close": 77.11000061035156,
+      "qualified": false
+    },
+    {
+      "ticker": "SHADOWFAX.NS",
+      "score": 3,
+      "close": 309.6,
+      "qualified": true
+    },
+    {
+      "ticker": "ASTRON.NS",
+      "score": -5,
+      "close": 2.28,
+      "qualified": false
+    },
+    {
+      "ticker": "DHOOTTRANS.NS",
+      "score": 9,
+      "close": 1749.8,
+      "qualified": true
+    },
+    {
+      "ticker": "PIIND.NS",
+      "score": -6,
+      "close": 1591.0,
+      "qualified": false
+    },
+    {
+      "ticker": "AFIL.NS",
+      "score": -4,
+      "close": 8.5,
+      "qualified": false
+    },
+    {
+      "ticker": "AHLEAST.NS",
+      "score": -6,
+      "close": 132.6999969482422,
+      "qualified": false
+    },
+    {
+      "ticker": "MPIMANIPAL.NS",
+      "score": -2,
+      "close": 311.70001220703125,
+      "qualified": false
+    },
+    {
+      "ticker": "VTMLTD.NS",
+      "score": -6,
+      "close": 44.59000015258789,
+      "qualified": false
+    },
+    {
+      "ticker": "SHYAMCENT.NS",
+      "score": -10,
+      "close": 4.670000076293945,
+      "qualified": false
+    },
+    {
+      "ticker": "NTCIND.NS",
+      "score": -3,
+      "close": 139.44000244140625,
+      "qualified": false
+    },
+    {
+      "ticker": "DIGISPICE.NS",
+      "score": -6,
+      "close": 15.050000190734863,
+      "qualified": false
+    },
+    {
+      "ticker": "AVG.NS",
+      "score": -9,
+      "close": 156.89999389648438,
+      "qualified": false
+    },
+    {
+      "ticker": "ARCHIES.NS",
+      "score": -8,
+      "close": 10.399999618530273,
+      "qualified": false
+    },
+    {
+      "ticker": "TRIGYN.NS",
+      "score": 7,
+      "close": 74.66,
+      "qualified": true
+    },
+    {
+      "ticker": "CSBBANK.NS",
+      "score": -5,
+      "close": 286.3,
+      "qualified": false
+    },
+    {
+      "ticker": "AIAENG.NS",
+      "score": -6,
+      "close": 3154.89990234375,
+      "qualified": false
+    },
+    {
+      "ticker": "MONTEIL.NS",
+      "score": -10,
+      "close": 8.609999656677246,
+      "qualified": false
+    },
+    {
+      "ticker": "GHCLTEXTIL.NS",
+      "score": 8,
+      "close": 157.24,
+      "qualified": true
+    },
+    {
+      "ticker": "DEN.NS",
+      "score": 0,
+      "close": 23.96,
+      "qualified": false
+    },
+    {
+      "ticker": "IITL.NS",
+      "score": -5,
+      "close": 93.12,
+      "qualified": false
+    },
+    {
+      "ticker": "TIRUPATIFL.NS",
+      "score": -8,
+      "close": 71.05000305175781,
+      "qualified": false
+    },
+    {
+      "ticker": "MEP.NS",
+      "score": -10,
+      "close": 0.6200000047683716,
+      "qualified": false
+    },
+    {
+      "ticker": "TIRUMALCHM.NS",
+      "score": -7,
+      "close": 119.25,
+      "qualified": false
+    },
+    {
+      "ticker": "ELECTCAST.NS",
+      "score": 0,
+      "close": 61.45,
+      "qualified": false
+    },
+    {
+      "ticker": "DCW.NS",
+      "score": -4,
+      "close": 48.810001373291016,
+      "qualified": false
+    },
+    {
+      "ticker": "ABINFRA.NS",
+      "score": -9,
+      "close": 14.390000343322754,
+      "qualified": false
+    },
+    {
+      "ticker": "VINYLINDIA.NS",
+      "score": -7,
+      "close": 275.0,
+      "qualified": false
+    },
+    {
+      "ticker": "ELITECON.NS",
+      "score": -12,
+      "close": 3.140000104904175,
+      "qualified": false
+    },
+    {
+      "ticker": "BECTORFOOD.NS",
+      "score": -5,
+      "close": 217.60000610351562,
+      "qualified": false
+    },
+    {
+      "ticker": "SGLRES.NS",
+      "score": 0,
+      "close": 3.490000009536743,
+      "qualified": false
+    },
+    {
+      "ticker": "YOGI.NS",
+      "score": -10,
+      "close": 158.0399932861328,
+      "qualified": false
+    },
+    {
+      "ticker": "GFLLIMITED.NS",
+      "score": 7,
+      "close": 74.27,
+      "qualified": true
+    },
+    {
+      "ticker": "MOBIKWIK.NS",
+      "score": -6,
+      "close": 213.80999755859375,
+      "qualified": false
+    },
+    {
+      "ticker": "BANKINDIA.NS",
+      "score": 3,
+      "close": 178.45,
+      "qualified": true
+    },
+    {
+      "ticker": "SYSTMTXC.NS",
+      "score": -6,
+      "close": 81.80999755859375,
+      "qualified": false
+    },
+    {
+      "ticker": "CHEMCRUX.NS",
+      "score": -6,
+      "close": 76.31999969482422,
+      "qualified": false
+    },
+    {
+      "ticker": "BIRLACORPN.NS",
+      "score": 2,
+      "close": 806.15,
+      "qualified": true
+    },
+    {
+      "ticker": "STYLEBAAZA.NS",
+      "score": 3,
+      "close": 585.1,
+      "qualified": true
+    },
+    {
+      "ticker": "GUJAPOLLO.NS",
+      "score": -9,
+      "close": 312.1000061035156,
+      "qualified": false
+    },
+    {
+      "ticker": "KRISHANA.NS",
+      "score": 3,
+      "close": 249.72,
+      "qualified": true
+    },
+    {
+      "ticker": "VIRTUALG.NS",
+      "score": 1,
+      "close": 0.38,
+      "qualified": false
+    },
+    {
+      "ticker": "IMPAL.NS",
+      "score": -10,
+      "close": 1067.199951171875,
+      "qualified": false
+    },
+    {
+      "ticker": "GULFPETRO.NS",
+      "score": 6,
+      "close": 67.86,
+      "qualified": true
+    },
+    {
+      "ticker": "KWIL.NS",
+      "score": -2,
+      "close": 40.25,
+      "qualified": false
+    },
+    {
+      "ticker": "PATELENG.NS",
+      "score": -6,
+      "close": 24.260000228881836,
+      "qualified": false
+    },
+    {
+      "ticker": "HGM.NS",
+      "score": 0,
+      "close": 35.89,
+      "qualified": false
+    },
+    {
+      "ticker": "BANCOINDIA.NS",
+      "score": -3,
+      "close": 695.5499877929688,
+      "qualified": false
+    },
+    {
+      "ticker": "NRL.NS",
+      "score": 9,
+      "close": 212.15,
+      "qualified": true
+    },
+    {
+      "ticker": "GODAVARIB.NS",
+      "score": -5,
+      "close": 180.22,
+      "qualified": false
+    },
+    {
+      "ticker": "VSSL.NS",
+      "score": 3,
+      "close": 400.9,
+      "qualified": true
+    },
+    {
+      "ticker": "PRAENG.NS",
+      "score": 0,
+      "close": 15.91,
+      "qualified": false
+    },
+    {
+      "ticker": "MIRZAINT.NS",
+      "score": -10,
+      "close": 27.6200008392334,
+      "qualified": false
+    },
+    {
+      "ticker": "SAPPHIRE.NS",
+      "score": -6,
+      "close": 202.1199951171875,
+      "qualified": false
+    },
+    {
+      "ticker": "CORONA.NS",
+      "score": 3,
+      "close": 2596.0,
+      "qualified": true
+    },
+    {
+      "ticker": "CCCL.NS",
+      "score": -14,
+      "close": 9.210000038146973,
+      "qualified": false
+    },
+    {
+      "ticker": "DIACABS.NS",
+      "score": 9,
+      "close": 404.8,
+      "qualified": true
+    },
+    {
+      "ticker": "UNITEDTEA.NS",
+      "score": -3,
+      "close": 395.7,
+      "qualified": false
+    },
+    {
+      "ticker": "PRECOT.NS",
+      "score": -9,
+      "close": 706.5499877929688,
+      "qualified": false
+    },
+    {
+      "ticker": "HPL.NS",
+      "score": -2,
+      "close": 288.3999938964844,
+      "qualified": false
+    },
+    {
+      "ticker": "RBLBANK.NS",
+      "score": 3,
+      "close": 412.45,
+      "qualified": true
+    },
+    {
+      "ticker": "EMUDHRA.NS",
+      "score": -2,
+      "close": 537.9000244140625,
+      "qualified": false
+    },
+    {
+      "ticker": "TMPV.NS",
+      "score": 0,
+      "close": 258.0,
+      "qualified": false
+    },
+    {
+      "ticker": "SOMATEX.NS",
+      "score": -9,
+      "close": 78.48999786376953,
+      "qualified": false
+    },
+    {
+      "ticker": "SAMPANN.NS",
+      "score": 0,
+      "close": 22.6,
+      "qualified": false
+    },
+    {
+      "ticker": "RITCO.NS",
+      "score": -8,
+      "close": 245.85000610351562,
+      "qualified": false
+    },
+    {
+      "ticker": "GOKEX.NS",
+      "score": 3,
+      "close": 876.75,
+      "qualified": true
+    },
+    {
+      "ticker": "RUNWALENTR.NS",
+      "score": -4,
+      "close": 270.75,
+      "qualified": false
+    },
+    {
+      "ticker": "EQUIPPP.NS",
+      "score": -10,
+      "close": 19.489999771118164,
+      "qualified": false
+    },
+    {
+      "ticker": "BANG.NS",
+      "score": -10,
+      "close": 27.549999237060547,
+      "qualified": false
+    },
+    {
+      "ticker": "AEPL.NS",
+      "score": 0,
+      "close": 13.7,
+      "qualified": false
+    },
+    {
+      "ticker": "VENTIVE.NS",
+      "score": 0,
+      "close": 525.9,
+      "qualified": false
+    },
+    {
+      "ticker": "MIDWESTLTD.NS",
+      "score": -10,
+      "close": 992.9000244140625,
+      "qualified": false
+    },
+    {
+      "ticker": "SEPC.NS",
+      "score": -12,
+      "close": 3.819999933242798,
+      "qualified": false
+    },
+    {
+      "ticker": "CMSINFO.NS",
+      "score": 0,
+      "close": 212.08,
+      "qualified": false
+    },
+    {
+      "ticker": "GMRP&UI.NS",
+      "score": 1,
+      "close": 89.18,
+      "qualified": false
+    },
+    {
+      "ticker": "JYOTIRES.NS",
+      "score": 3,
+      "close": 980.6,
+      "qualified": true
+    },
+    {
+      "ticker": "KARURVYSYA.NS",
+      "score": -6,
+      "close": 336.1499938964844,
+      "qualified": false
+    },
+    {
+      "ticker": "PATANJALI.NS",
+      "score": -6,
+      "close": 393.29998779296875,
+      "qualified": false
+    },
+    {
+      "ticker": "RESPONIND.NS",
+      "score": 0,
+      "close": 129.66,
+      "qualified": false
+    },
+    {
+      "ticker": "LAXMICOT.NS",
+      "score": -10,
+      "close": 11.270000457763672,
+      "qualified": false
+    },
+    {
+      "ticker": "GLOBAL.NS",
+      "score": 9,
+      "close": 161.02,
+      "qualified": true
+    },
+    {
+      "ticker": "KAUSHALYA.NS",
+      "score": 0,
+      "close": 787.85,
+      "qualified": false
+    },
+    {
+      "ticker": "SGRL.NS",
+      "score": 0,
+      "close": 745.1500244140625,
+      "qualified": false
+    },
+    {
+      "ticker": "SECURKLOUD.NS",
+      "score": -20,
+      "close": 8.819999694824219,
+      "qualified": false
+    },
+    {
+      "ticker": "DYNPRO.NS",
+      "score": -5,
+      "close": 230.0399932861328,
+      "qualified": false
+    },
+    {
+      "ticker": "GUJRAFFIA.NS",
+      "score": -6,
+      "close": 41.150001525878906,
+      "qualified": false
+    },
+    {
+      "ticker": "SUVEN.NS",
+      "score": -6,
+      "close": 283.8500061035156,
+      "qualified": false
+    },
+    {
+      "ticker": "HIKAL.NS",
+      "score": -6,
+      "close": 231.24000549316406,
+      "qualified": false
+    },
+    {
+      "ticker": "BATAINDIA.NS",
+      "score": 0,
+      "close": 598.95,
+      "qualified": false
+    },
+    {
+      "ticker": "BRIGHOTEL.NS",
+      "score": -8,
+      "close": 52.97999954223633,
+      "qualified": false
+    },
+    {
+      "ticker": "ONEPOINT.NS",
+      "score": 9,
+      "close": 86.79,
+      "qualified": true
+    },
+    {
+      "ticker": "SANATHAN.NS",
+      "score": 6,
+      "close": 602.2,
+      "qualified": true
+    },
+    {
+      "ticker": "BI.NS",
+      "score": 0,
+      "close": 120.62000274658203,
+      "qualified": false
+    },
+    {
+      "ticker": "MSL.NS",
+      "score": -10,
+      "close": 130.0,
+      "qualified": false
+    },
+    {
+      "ticker": "SHIVAUM.NS",
+      "score": -6,
+      "close": 548.1500244140625,
+      "qualified": false
+    },
+    {
+      "ticker": "MODINATUR.NS",
+      "score": -10,
+      "close": 300.5,
+      "qualified": false
+    },
+    {
+      "ticker": "INDOTHAI.NS",
+      "score": -5,
+      "close": 26.13,
+      "qualified": false
+    },
+    {
+      "ticker": "MILKYMIST.NS",
+      "score": -2,
+      "close": 317.5,
+      "qualified": false
+    },
+    {
+      "ticker": "NEOGEN.NS",
+      "score": 9,
+      "close": 3071.1,
+      "qualified": true
+    },
+    {
+      "ticker": "DBREALTY.NS",
+      "score": -2,
+      "close": 77.83000183105469,
+      "qualified": false
+    },
+    {
+      "ticker": "SWARAJ.NS",
+      "score": 3,
+      "close": 434.3,
+      "qualified": true
+    },
+    {
+      "ticker": "FUSIONCX.NS",
+      "score": -2,
+      "close": 282.20001220703125,
+      "qualified": false
+    },
+    {
+      "ticker": "KEC.NS",
+      "score": -2,
+      "close": 318.25,
+      "qualified": false
+    },
+    {
+      "ticker": "SUNRAKSHAK.NS",
+      "score": -3,
+      "close": 364.25,
+      "qualified": false
+    },
+    {
+      "ticker": "CLCIND.NS",
+      "score": -6,
+      "close": 49.849998474121094,
+      "qualified": false
+    },
+    {
+      "ticker": "DGCONTENT.NS",
+      "score": -6,
+      "close": 19.729999542236328,
+      "qualified": false
+    },
+    {
+      "ticker": "MGEL.NS",
+      "score": 9,
+      "close": 20.74,
+      "qualified": true
+    },
+    {
+      "ticker": "DHRUV.NS",
+      "score": -5,
+      "close": 17.6,
+      "qualified": false
+    },
+    {
+      "ticker": "GRANDOAK.NS",
+      "score": 0,
+      "close": 30.54,
+      "qualified": false
+    },
+    {
+      "ticker": "VIJAYA.NS",
+      "score": 3,
+      "close": 1581.6,
+      "qualified": true
+    },
+    {
+      "ticker": "TECILCHEM.NS",
+      "score": -15,
+      "close": 6.989999771118164,
+      "qualified": false
+    },
+    {
+      "ticker": "KALYANIFRG.NS",
+      "score": -6,
+      "close": 950.1500244140625,
+      "qualified": false
+    },
+    {
+      "ticker": "SWIGGY.NS",
+      "score": -2,
+      "close": 192.8000030517578,
+      "qualified": false
+    },
+    {
+      "ticker": "CRAFTSMAN.NS",
+      "score": 7,
+      "close": 12739.0,
+      "qualified": true
+    },
+    {
+      "ticker": "KHADIM.NS",
+      "score": -6,
+      "close": 128.27000427246094,
+      "qualified": false
+    },
+    {
+      "ticker": "LPDC.NS",
+      "score": 0,
+      "close": 5.53,
+      "qualified": false
+    },
+    {
+      "ticker": "FILATEX.NS",
+      "score": 3,
+      "close": 115.3,
+      "qualified": true
+    },
+    {
+      "ticker": "TRIDENT.NS",
+      "score": 3,
+      "close": 27.9,
+      "qualified": true
+    },
+    {
+      "ticker": "PRISMX.NS",
+      "score": 0,
+      "close": 0.46,
+      "qualified": false
+    },
+    {
+      "ticker": "KOTARISUG.NS",
+      "score": 0,
+      "close": 23.41,
+      "qualified": false
+    },
+    {
+      "ticker": "TVVISION.NS",
+      "score": 0,
+      "close": 1.81,
+      "qualified": false
+    }
+  ]
+}
