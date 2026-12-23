@@ -1,0 +1,22 @@
+{
+ "start": "2026-12-23",
+ "bars": 1,
+ "last_bar": "2026-12-23",
+ "cash": 1000000.0,
+ "equity": 1000000.0,
+ "peak": 1000000.0,
+ "basket": 1000000.0,
+ "positions": [],
+ "pending": [],
+ "last_alert": {},
+ "closed": [],
+ "curve": [
+  {
+   "date": "2026-12-23",
+   "equity": 1000000.0,
+   "basket": 1000000.0,
+   "pos": 0
+  }
+ ],
+ "killed": null
+}
