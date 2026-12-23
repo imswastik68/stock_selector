@@ -1,9 +1,11 @@
-"""R2 mover model -- live feature build + scoring (paper only).
+"""Mover models -- live feature build + scoring (paper only).
 
-Research: research/mover_15y/ (README.md has the numbers). The model is a
+Research: research/mover_15y/ (README.md has the numbers). R2 is a
 LightGBM regressor on the per-date percentile rank of the 21-bar trade P&L,
 trained on a 15-year survivor-free BSE panel; live it ranks today's tradable
-BSE stocks and the top 5 are bought at the next open.
+BSE stocks and the top 5 are bought at the next open. The 1-month and 1-week
+lists (round 3) add up the ranks of two such models: one trained on "will be a
+top mover", one on "will make money".
 
 The feature code below is a port of research/mover_15y/bpanel.py with the
 label block removed. Keep the two in step: research/mover_15y/parity.py
@@ -20,8 +22,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-MODEL_PATH = ROOT / "models" / "mover_r2.txt"
-META_PATH = ROOT / "models" / "mover_r2.json"
+MODELS = ROOT / "models"
 
 ELIG = {"A", "B", "X", "XC", "XD"}        # BSE groups of the bar's universe
 MKT = ["nifty_r20", "breadth50", "univ_r5"]  # market-wide features, not ranked
@@ -159,10 +160,10 @@ def rows(B: dict, dates, features: list[str]) -> pd.DataFrame:
     return R[["date", "id"]].join(X.astype("float32"))
 
 
-def load_model():
+def load_model(name: str = "mover_r2"):
     import lightgbm as lgb
-    meta = json.loads(META_PATH.read_text())
-    return lgb.Booster(model_file=str(MODEL_PATH)), meta
+    meta = json.loads((MODELS / f"{name}.json").read_text())
+    return lgb.Booster(model_file=str(MODELS / f"{name}.txt")), meta
 
 
 def score(B: dict, dates, booster, meta) -> pd.DataFrame:
@@ -170,3 +171,13 @@ def score(B: dict, dates, booster, meta) -> pd.DataFrame:
     R = rows(B, dates, meta["features"])
     R["p"] = booster.predict(R[meta["features"] + ["month"]].values)
     return R[["date", "id", "p"]]
+
+
+def combine(scores: list[pd.DataFrame]) -> pd.DataFrame:
+    """One list's score from its models' `score` outputs (same rows): a single model as is,
+    several = the sum of their per-date percentile ranks (research/mover_15y/round3/rep3.py)."""
+    if len(scores) == 1:
+        return scores[0]
+    out = scores[0][["date", "id"]].copy()
+    out["p"] = sum(s.groupby("date").p.rank(pct=True) for s in scores)
+    return out

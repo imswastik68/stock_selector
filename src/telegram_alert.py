@@ -702,16 +702,18 @@ def _live_proof_section(watchlist_data: dict) -> str:
     return f"\n📊 <i>LIVE PROOF (vs NIFTY, cost-netted):\n{body}</i>"
 
 
-# ── R2 mover paper book (scripts/mover_scan.py) ───────────────────────────────
+# ── mover paper books (scripts/mover_scan.py) ─────────────────────────────────
 
 def _build_mover_message(data: dict) -> str:
     bk = data.get("book", {})
     mdl = data.get("model", {})
+    ls = data["list"]
+    hold = ls["hold"]
     alerts = data.get("alerts", [])
     lines = [
-        f"<b>📈 Mover model — PAPER — {_e(data.get('bar_date', '?'))} close</b>\n"
+        f"<b>📈 {_e(ls['title'])} — PAPER — {_e(data.get('bar_date', '?'))} close</b>\n"
         f"<i>Buy the picks at the next open; sell with a limit "
-        f"at +27.54%, else at the close of the 21st trading day.</i>\n"
+        f"at +{ls['bar_pct']:.2f}%, else at the close of trading day {hold} (buy day = day 1).</i>\n"
         f"{'─' * 32}"
     ]
     if bk.get("killed"):
@@ -723,15 +725,15 @@ def _build_mover_message(data: dict) -> str:
                 for i, a in enumerate(alerts, 1)]
         lines.append(f"🆕 <b>Today's picks ({len(alerts)})</b>\n" + "\n".join(rows))
     else:
-        lines.append("🆕 No new picks — today's top 5 were all alerted in the last 21 trading days.")
+        lines.append(f"🆕 No new picks — today's top 5 were all alerted in the last {hold} trading days.")
     if data.get("repeat"):
-        lines.append(f"<i>Still in their 21-day window (not re-alerted): {_e(', '.join(data['repeat']))}</i>")
+        lines.append(f"<i>Still in their {hold}-day window (not re-alerted): {_e(', '.join(data['repeat']))}</i>")
     ent = data.get("entries", [])
     if ent:
         lines.append("📥 <b>Bought (paper)</b>: " + _e(", ".join(f"{e['sym']} @ ₹{e['entry']:,.2f}" for e in ent)))
     ex = data.get("exits", [])
     if ex:
-        why = {"target": "target", "time": "21 days"}
+        why = {"target": "target", "time": f"{hold} days"}
         lines.append("📤 <b>Sold (paper)</b>: " + _e(", ".join(
             f"{t['sym']} {t['pnl_pct']:+.1f}% ({why.get(t['why'], t['why'])})" for t in ex)))
     sk = data.get("skipped", [])
@@ -749,9 +751,11 @@ def _build_mover_message(data: dict) -> str:
         x6 = bk.get("excess_6m")
         if bk.get("warn"):
             lines.append(f"🚦 ⚠️ <b>WATCH</b>: 6-month return vs basket {x6 * 100:+.1f}% (backtest's worst 5% "
-                         f"of windows were below −16%; stop at −34% or drawdown −38%)")
+                         f"of windows were below −{-ls['warn_excess']:.0%}; stop at −{-ls['kill_excess']:.0%} "
+                         f"or drawdown −{-ls['kill_dd']:.0%})")
         else:
-            lines.append("🚦 Kill switch: OK (stops at drawdown −38% or 6-month return vs basket −34%)")
+            lines.append(f"🚦 Kill switch: OK (stops at drawdown −{-ls['kill_dd']:.0%} "
+                         f"or 6-month return vs basket −{-ls['kill_excess']:.0%})")
     if data.get("bars_processed", 1) > 1:
         lines.append(f"<i>Caught up {data['bars_processed']} trading days in this run.</i>")
     if data.get("missing"):
@@ -759,8 +763,7 @@ def _build_mover_message(data: dict) -> str:
     if mdl.get("stale"):
         lines.append(f"⚙️ <b>Model is stale</b> (trained to {_e(mdl.get('train_last', '?'))}) — retrain due.")
     lines.append(
-        "<i>Backtest 2014–26, out of sample: +2.4%/trade after costs, ₹10L → ₹174L, worst drawdown −38%. "
-        "Only ~11% of picks hit +27.5%; the money is in the average, so expect long losing stretches.</i>\n"
+        f"<i>{_e(ls['note'])}</i>\n"
         "⚠️ <i>Not investment advice. Paper only.</i>")
     return "\n\n".join(lines)
 

@@ -1,20 +1,22 @@
-"""R2 mover paper book: the research replay rules (research/mover_15y/rep15.py), one bar at a time.
+"""Mover paper books: the research replay rules (research/mover_15y/rep15.py), one bar at a time.
 
 Per trading bar d, in this order:
   1. open positions: apply the bar's split factor, exit at the +27.54% limit if
-     the high reaches it, else at the close on the 21st bar counting the entry bar;
+     the high reaches it, else at the close on the 21st bar counting the entry bar
+     (R2 and the 1-month list; the 1-week list uses +12.63% and 5 bars);
   2. yesterday's picks enter at d's open (size = previous equity / 30 slots;
      skipped if cash is short, the stock did not trade, or it opened locked at
      upper circuit); an entry bar whose high reaches the limit exits the same day;
   3. mark to market, advance the EW-universe basket, check the kill switch;
   4. today's top-5 by model score become tomorrow's picks, except a stock already
-     alerted within the last 21 bars (first signal only).
+     alerted within the last 21 (or 5) bars (first signal only).
 Costs 0.15% per side. Prices are raw rupees; split factors keep positions continuous.
 """
 
 from __future__ import annotations
 
 import math
+from dataclasses import dataclass
 
 SLOTS, HOLD, BAR_PCT, COST_PCT, TOP = 30, 21, 27.54, 0.30, 5
 START_CASH = 1_000_000.0
@@ -24,6 +26,22 @@ KILL_DD = -0.38          # worst backtest drawdown was -37.7%
 KILL_EXCESS = -0.34      # worst 126-bar (6-month) book-minus-basket return was -34.0%
 WARN_EXCESS = -0.16      # 5th percentile of that window was -15.8%
 WINDOW = 126
+
+
+@dataclass(frozen=True)
+class Rules:
+    """Numbers that differ between the paper lists; the defaults are R2's."""
+    hold: int = HOLD
+    bar_pct: float = BAR_PCT
+    kill_dd: float = KILL_DD
+    kill_excess: float = KILL_EXCESS
+    warn_excess: float = WARN_EXCESS
+
+
+R2 = Rules()
+# Round 3 lists; same calibration (worst drawdown, worst and 5th-percentile 126-bar excess), worst of 3 training seeds:
+M1 = Rules(kill_dd=-0.43, kill_excess=-0.36, warn_excess=-0.16)                          # -42.1% / -35.8% / -15.5%
+W1 = Rules(hold=5, bar_pct=12.63, kill_dd=-0.17, kill_excess=-0.40, warn_excess=-0.24)   # -16.3% / -39.6% / -23.7%
 
 
 def new_book() -> dict:
@@ -48,7 +66,7 @@ def _close(book: dict, pos: dict, date: str, px: float, why: str) -> dict:
     return t
 
 
-def step(book: dict, date: str, bars: dict, basket_ret: float, picks: list[dict]) -> dict:
+def step(book: dict, date: str, bars: dict, basket_ret: float, picks: list[dict], rules: Rules = R2) -> dict:
     """Advance the book by one bar. Mutates and returns events.
 
     bars:  {id: {"open","high","close","f","sym"}} raw prices of `date`
@@ -73,11 +91,11 @@ def step(book: dict, date: str, bars: dict, basket_ret: float, picks: list[dict]
                 pos["last"] *= f
             if _fin(b["close"]):
                 pos["last"] = b["close"]
-            tgt = pos["entry"] * (1 + BAR_PCT / 100)
+            tgt = pos["entry"] * (1 + rules.bar_pct / 100)
             if _fin(b["high"]) and b["high"] >= tgt:
                 ev["exits"].append(_close(book, pos, date, tgt, "target"))
                 continue
-        if n - pos["entry_bar"] >= HOLD - 1:
+        if n - pos["entry_bar"] >= rules.hold - 1:
             ev["exits"].append(_close(book, pos, date, pos["last"], "time"))
             continue
         keep.append(pos)
@@ -103,8 +121,8 @@ def step(book: dict, date: str, bars: dict, basket_ret: float, picks: list[dict]
         pos = {"id": pk["id"], "sym": pk["sym"], "signal_date": pk["signal_date"], "entry_date": date,
                "entry_bar": n, "entry": o, "shares": sh, "last": b["close"] if _fin(b["close"]) else o}
         ev["entries"].append({"id": pk["id"], "sym": pk["sym"], "entry": o, "size": round(size, 2)})
-        if _fin(b["high"]) and b["high"] >= o * (1 + BAR_PCT / 100):
-            ev["exits"].append(_close(book, pos, date, o * (1 + BAR_PCT / 100), "target"))
+        if _fin(b["high"]) and b["high"] >= o * (1 + rules.bar_pct / 100):
+            ev["exits"].append(_close(book, pos, date, o * (1 + rules.bar_pct / 100), "target"))
         else:
             book["positions"].append(pos)
     book["pending"] = []
@@ -122,16 +140,16 @@ def step(book: dict, date: str, bars: dict, basket_ret: float, picks: list[dict]
         ex = (z["equity"] / a["equity"]) - (z["basket"] / a["basket"])
     ev["dd"], ev["excess_6m"] = dd, ex
     if book["killed"] is None:
-        if dd <= KILL_DD:
-            book["killed"] = {"date": date, "reason": f"drawdown {dd:.1%} <= {KILL_DD:.0%}"}
-        elif ex is not None and ex <= KILL_EXCESS:
-            book["killed"] = {"date": date, "reason": f"6-month return vs basket {ex:+.1%} <= {KILL_EXCESS:.0%}"}
-    ev["warn"] = ex is not None and ex <= WARN_EXCESS
+        if dd <= rules.kill_dd:
+            book["killed"] = {"date": date, "reason": f"drawdown {dd:.1%} <= {rules.kill_dd:.0%}"}
+        elif ex is not None and ex <= rules.kill_excess:
+            book["killed"] = {"date": date, "reason": f"6-month return vs basket {ex:+.1%} <= {rules.kill_excess:.0%}"}
+    ev["warn"] = ex is not None and ex <= rules.warn_excess
 
     # 4. today's alerts -> tomorrow's entries
     for pk in picks[:TOP]:
         last = book["last_alert"].get(pk["id"])
-        if last is not None and n - last <= HOLD:
+        if last is not None and n - last <= rules.hold:
             ev["repeat"].append(pk)
             continue
         book["last_alert"][pk["id"]] = n
@@ -140,6 +158,6 @@ def step(book: dict, date: str, bars: dict, basket_ret: float, picks: list[dict]
         ev["alerts"].append(a)
         if book["killed"] is None:
             book["pending"].append(a)
-    book["last_alert"] = {k: v for k, v in book["last_alert"].items() if n - v <= HOLD}
+    book["last_alert"] = {k: v for k, v in book["last_alert"].items() if n - v <= rules.hold}
     book["last_bar"] = date
     return ev

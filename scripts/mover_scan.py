@@ -1,8 +1,9 @@
-"""Daily R2 mover paper run: BSE bhavcopy -> features -> model -> paper book -> Telegram.
+"""Daily mover paper run: BSE bhavcopy -> features -> models -> paper books -> Telegram.
 
-Runs after the close (19:00 IST, 08:00 IST backup). Processes every BSE bar since the last run
-through the paper book (src/mover_book.py), then sends the top-5 picks from the
-latest close: buy at the next open, paper only. State: outputs/mover_book.json.
+Runs after the close (19:00 IST, 08:00 IST backup). For each list in LISTS it processes every
+BSE bar since that list's last run through its own paper book (src/mover_book.py), then sends
+the top-5 picks from the latest close: buy at the next open, paper only.
+State: outputs/mover_book*.json.
 
 usage: python scripts/mover_scan.py [--no-telegram]
 """
@@ -12,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+from dataclasses import asdict
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -24,7 +26,21 @@ from src import mover_book as mb  # noqa: E402
 from src import mover_live as ml  # noqa: E402
 from top50_scorecard import BHAV_DIR, ensure_bhav  # noqa: E402
 
-BOOK_PATH = ROOT / "outputs" / "mover_book.json"
+OUT = ROOT / "outputs"
+# One paper book and one message per list. Evidence: research/mover_15y/README.md (r2, and "Round 3" for m1 and w1).
+LISTS = [
+    {"key": "m1", "title": "1-month movers", "models": ["mover_h21", "mover_r2"], "rules": mb.M1,
+     "book": "mover_book_m1.json",
+     "note": "Backtest 2014–26, out of sample: ~18% of picks hit +27.5% (a random stock: 7%), +2.5%/trade after "
+             "costs, worst drawdown −42%, once 3 years below its old peak."},
+    {"key": "w1", "title": "1-week movers", "models": ["mover_h5", "mover_r5"], "rules": mb.W1,
+     "book": "mover_book_w1.json",
+     "note": "Backtest 2014–26, out of sample: ~18% of picks hit +12.6% (a random stock: 7%), +0.8%/trade after "
+             "0.30% costs. Thin: at 0.90% costs almost nothing is left."},
+    {"key": "r2", "title": "Mover model", "models": ["mover_r2"], "rules": mb.R2, "book": "mover_book.json",
+     "note": "Backtest 2014–26, out of sample: +2.4%/trade after costs, ₹10L → ₹174L, worst drawdown −38%. "
+             "Only ~11% of picks hit +27.5%; the money is in the average, so expect long losing stretches."},
+]
 WINDOW_DAYS = 600      # ~406 bars: enough for 250-bar features (research/mover_15y/parity.py)
 KEEP_DAYS = 700        # CI only: drop older bhavcopies so the Actions cache stays small
 STALE_DAYS = 400       # model cutoff older than this -> retrain warning (retrain each January)
@@ -73,45 +89,57 @@ def _bars(g: pd.DataFrame) -> dict:
                    "sym": r.sym} for r in g.itertuples()}
 
 
-def run(today: date) -> dict | None:
+def run(today: date) -> list[dict]:
+    """Advance every list's book to the latest bar; one message payload per list that had a new bar."""
     files, nC, missing = fetch(today)
     if len(missing) > MAX_MISSING:
         raise SystemExit(f"[mover] {len(missing)} BSE bhavcopies missing ({missing[:5]}...); not scoring on a gappy panel")
     B = ml.build(ml.load_bhav(files), nC)
-    booster, meta = ml.load_model()
-    book = json.loads(BOOK_PATH.read_text()) if BOOK_PATH.exists() else mb.new_book()
-    last = pd.Timestamp(book["last_bar"]) if book["last_bar"] else None
-    new = [d for d in B["cal"] if last is None or d > last]
-    if last is None:
-        new = new[-1:]                      # a fresh book starts at the latest bar
-    if not new:
-        print(f"[mover] no new BSE bar since {book['last_bar']}")
-        return None
+    todo = []
+    for ls in LISTS:
+        path = OUT / ls["book"]
+        book = json.loads(path.read_text()) if path.exists() else mb.new_book()
+        last = pd.Timestamp(book["last_bar"]) if book["last_bar"] else None
+        new = [d for d in B["cal"] if last is None or d > last]
+        if last is None:
+            new = new[-1:]                  # a fresh book starts at the latest bar
+        if new:
+            todo.append((ls, path, book, new))
+        else:
+            print(f"[mover] {ls['key']}: no new BSE bar since {book['last_bar']}")
+    if not todo:
+        return []
     nok = B["OK"].sum(axis=1)
     if nok.iloc[-1] < 0.5 * nok.iloc[-21:-1].median():
         raise SystemExit(f"[mover] only {nok.iloc[-1]} eligible stocks on {B['cal'][-1].date()} (usual "
                          f"{nok.iloc[-21:-1].median():.0f}); bhavcopy looks partial")
-    S = ml.score(B, new, booster, meta)
-    bars = B["bars"][B["bars"].date.isin(new)]
-    evs = []
-    for d in new:
-        bd = _bars(bars[bars.date == d])
-        top = S[S.date == d].sort_values("p", ascending=False).head(mb.TOP)
-        picks = [{"id": r.id, "sym": bd[r.id]["sym"], "p": r.p, "close": bd[r.id]["close"]} for r in top.itertuples()]
-        basket = 0.0 if book["bars"] == 0 else B["basket"].get(d)
-        evs.append(mb.step(book, str(d.date()), bd, basket, picks))
-    BOOK_PATH.parent.mkdir(parents=True, exist_ok=True)
-    BOOK_PATH.write_text(json.dumps(book, indent=1) + "\n")
-    return payload(book, evs, meta, missing, today)
+    models = {m: ml.load_model(m) for ls, *_ in todo for m in ls["models"]}
+    out = []
+    for ls, path, book, new in todo:
+        S = ml.combine([ml.score(B, new, *models[m]) for m in ls["models"]])
+        bars = B["bars"][B["bars"].date.isin(new)]
+        evs = []
+        for d in new:
+            bd = _bars(bars[bars.date == d])
+            top = S[S.date == d].sort_values("p", ascending=False, kind="stable").head(mb.TOP)  # rank sums can tie
+            picks = [{"id": r.id, "sym": bd[r.id]["sym"], "p": r.p, "close": bd[r.id]["close"]} for r in top.itertuples()]
+            basket = 0.0 if book["bars"] == 0 else B["basket"].get(d)
+            evs.append(mb.step(book, str(d.date()), bd, basket, picks, ls["rules"]))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(book, indent=1) + "\n")
+        meta = min((models[m][1] for m in ls["models"]), key=lambda x: x["cutoff"])
+        out.append(payload(ls, book, evs, meta, missing, today))
+    return out
 
 
-def payload(book: dict, evs: list[dict], meta: dict, missing: list[str], today: date) -> dict:
+def payload(ls: dict, book: dict, evs: list[dict], meta: dict, missing: list[str], today: date) -> dict:
     ev = evs[-1]
     closed = book["closed"]
     pos = [{"sym": p["sym"], "id": p["id"], "entry_date": p["entry_date"],
             "pnl_pct": round((p["last"] / p["entry"] - 1) * 100, 1)} for p in book["positions"]]
     age = (today - date.fromisoformat(meta["cutoff"])).days
     return {
+        "list": {"key": ls["key"], "title": ls["title"], "note": ls["note"], **asdict(ls["rules"])},
         "run_date": today.isoformat(), "bar_date": ev["date"], "bars_processed": len(evs),
         "alerts": ev["alerts"], "repeat": [p["sym"] for p in ev["repeat"]],
         "entries": [e for x in evs for e in x["entries"]], "exits": [e for x in evs for e in x["exits"]],
@@ -127,13 +155,12 @@ def payload(book: dict, evs: list[dict], meta: dict, missing: list[str], today: 
 
 
 def main(argv: list[str]) -> None:
-    data = run(date.today())
-    if data is None:
-        return
-    print(json.dumps({k: data[k] for k in ("bar_date", "alerts", "entries", "exits")}, indent=1, default=str))
-    if "--no-telegram" not in argv:
-        from src.telegram_alert import send_telegram_alert
-        send_telegram_alert(data, mode="mover")
+    for data in run(date.today()):
+        print(data["list"]["key"], json.dumps({k: data[k] for k in ("bar_date", "alerts", "entries", "exits")},
+                                              indent=1, default=str))
+        if "--no-telegram" not in argv:
+            from src.telegram_alert import send_telegram_alert
+            send_telegram_alert(data, mode="mover")
 
 
 if __name__ == "__main__":

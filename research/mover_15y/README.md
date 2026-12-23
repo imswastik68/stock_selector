@@ -1,6 +1,6 @@
 # Mover model on 15 years of BSE data (2026-11-29/30)
 
-This folder holds the research behind the R2 paper model (`scripts/mover_scan.py`).
+This folder holds the research behind the paper lists of `scripts/mover_scan.py`: R2, and the 1-month and 1-week lists (Round 3, below).
 Scripts were run from a scratchpad. Paths are arguments, and the outputs are not in git.
 Raw data: `cache/bse_bhav_hist/` (2011-12 to 2025-11) plus `cache/bse_bhav/` (recent), both gitignored.
 
@@ -81,11 +81,12 @@ Robustness checks:
 | yearly (January) | +2.44% | 5.77 | ₹196.2L | +26.0% | −33.7% |
 
 Yearly is as good and simpler.
-Retrain each January:
-1. `load2.py cache/bse_bhav_hist cache/bse_bhav OUT.pkl`
-2. `bpanel.py` with a NIFTY close csv
-3. `python scripts/mover_train.py PANEL_DIR` (writes `models/mover_r2.txt` and `.json`)
-4. run `parity.py` on the latest month before committing.
+Retrain each January, all four models with the same cutoff:
+1. `load2.py cache/bse_bhav_hist cache/bse_bhav PANEL_DIR/ohlc.pkl`
+2. `round3/st1.py PANEL_DIR/ohlc.pkl PANEL_DIR`, then `round3/st2.py NSEI.csv PANEL_DIR` (a NIFTY close csv).
+   Same output as `bpanel.py` plus `hi.pkl`, with 2.4 GB peak memory (`bpanel.py` was killed at a 7.5 GB cap).
+3. `python scripts/mover_train.py PANEL_DIR CUTOFF - LABEL` for LABEL = pnl21, hi21, pnl5, hi5 (needs scikit-learn)
+4. run `round3/parity3.py` before committing.
 
 The scan warns when the model cutoff is more than 400 days old.
 
@@ -142,12 +143,82 @@ Against real funds (`trail.py`, 10 years to 2026-10-30):
 
 Before tax R2 leads, but it is a backtest. After tax it is about even with the best small-cap fund.
 
+## Round 3 (2026-12-23): one score that asks for both a mover and a profit
+Rounds 1 and 2 optimised either the hit rate (20%, loses money) or the profit (R2: 11% hit). Round 3 adds two models up.
+- **H**, the mover model: probability of ending in the day's top 7% by highest price over the window (V7 recipe).
+- **R**, the profit model: per-date rank of the trade's own P&L (R2 recipe).
+- Score = percentile rank of H + percentile rank of R, per day. Top 5, trade rules unchanged.
+
+Rules, variants and gates were fixed before any result: `round3/PREREG.md`. Yearly walk-forward, 2014-01 to 2026-10, 0.30% cost.
+Random = all tradable stocks on the same days: it hits ~7.3%. Books are ₹10L with 30 slots; the basket made +14.3% a year, max DD −58%.
+
+| variant | trades | hit | × random | P&L/trade | excess (t) | book CAGR | max DD | gate |
+|---|---|---|---|---|---|---|---|---|
+| R2 rebuilt | 4,412 | 11.4% | 1.56 | +2.39% | +1.59 (5.5) | +24.4% | −36% | fails ≥2× |
+| **M1** H+R, 1 month | 3,668 | 17.8% | 2.45 | +2.49% | +1.89 (5.1) | +23.3% | −42% | **pass** |
+| M2 top H within the best 20% by R, 1 month | 3,668 | 17.9% | 2.48 | +2.23% | +1.66 (5.3) | +20.5% | −35% | pass |
+| M3 12-month return, 1 month | 1,350 | 19.1% | 2.69 | +1.63% | +0.94 (2.1) | +5.4% | −18% | fails t and basket |
+| M4 12-month return within the best 20% by R | 2,614 | 16.0% | 2.19 | +2.54% | +1.90 (4.7) | +16.9% | −26% | fails ≥2× in 2/3 of years |
+| **W1** H+R, 1 week (+12.63%, 5 bars) | 7,893 | 17.7% | 2.42 | +0.78% | +1.04 (11.6) | +16.5% | −15% | **pass** |
+| W2 as M2, 1 week | 8,300 | 17.5% | 2.41 | +0.64% | +0.92 (9.4) | +13.9% | −18% | fails basket |
+| D1 H+R, 1 day (+5.71%), added later with its own entry in PREREG.md | 13,100 | 20.4% | 3.54 | +0.05% | +0.58 (16.7) | +6.4% | −84% | fails profit at 0.60% cost, t(P&L) and basket |
+
+D1 (`d1.py`) buys at the open and sells the same day, with 5 slots a day. It finds movers, but costs eat the whole profit, so there is no 1-day list.
+
+The pre-registered pick (highest t on 2014–20) is W1, and it passes 2021–26. M1 passes the same gates and survives costs better.
+Both miss the 30% line of the goal: about 1 pick in 5 or 6 hits.
+
+Three training seeds, same gates:
+
+| | hit | × random | P&L/trade | book CAGR | max DD |
+|---|---|---|---|---|---|
+| M1 seed 0 / 1 / 2 | 17.8 / 17.2 / 17.5% | 2.45 / 2.36 / 2.39 | +2.49 / +2.52 / +2.67% | +23.3 / +24.0 / +24.3% | −42 / −33 / −33% |
+| W1 seed 0 / 1 / 2 | 17.7 / 17.7 / 17.7% | 2.42 / 2.41 / 2.39 | +0.78 / +0.74 / +0.76% | +16.5 / +15.3 / +15.8% | −15 / −15 / −16% |
+
+Attempts to break it (P&L per trade):
+
+| check | script | M1 | W1 |
+|---|---|---|---|
+| as tested | `rep3.py` | +2.49% | +0.78% |
+| cost 0.60% / 0.90% / 1.20% | `stress.py` | +2.19 / +1.89 / +1.59% | +0.48 / +0.18 / −0.12% |
+| buy at the day's average price | `stress.py` | +2.40% | +0.53% |
+| buy one day late | `stress.py` | +2.43% | +0.52% |
+| Yahoo NSE prices, matched trades only (BSE → NSE) | `nsechk.py` | +2.72 → +2.79% | +0.79 → +0.81% |
+| every guessed split was a real crash (worst case) | `gapchk.py` | +1.81% | +0.57% |
+| exits with no buyer that day, sold later | `exitchk.py` | +2.40% | +0.71% |
+
+Fresh weeks no round had used (signals 2026-11-02 to 12-21, models trained to 2025-11, `fresh.py`; open trades marked at 12-22):
+- M1: 39 trades, 17 still open. 12.8% hit vs 3.8% random, +1.71% vs −0.42%.
+- W1: 95 trades, 8 still open. 12.6% hit vs 5.7% random, +0.84% vs +0.03%.
+- Seven weeks can warn but not prove.
+
+What to expect:
+- Single picks are noisy. Two training seeds share 3.3 (R2), 3.7 (M1) or 3.5 (W1) of the daily 5 names (`overlap.py`), with the same average result.
+  Retraining R2 on the rebuilt panel shares 4.0 of 5 with the shipped model, so a retrain changes picks without being an error.
+- M1 makes about the same money as R2, with 1.5× as many hits. It lost in 2018 and 2019, and its book once stayed below its old peak for 735 trading days.
+- W1 has little room for costs. With 0.60% costs its 30-slot book (+9.5% a year) is below the basket; 10 slots give +25% a year with a −50% drawdown.
+- The idea came after seeing rounds 1 and 2 on the same data, and 20+ variants were tried in total. Paper has to confirm it.
+
+Live: `mover_h21` + `mover_r2` (M1) and `mover_h5` + `mover_r5` (W1), trained to the same cutoff as R2.
+- `parity3.py`: the live code picks the same 5 stocks in the same order as the research on 56 of 56 days (2026-10-01 to 12-22).
+- `bookpar.py`: `src/mover_book.py` reproduces the three research books to within 1e-5 on every day.
+
+Pipeline, after `load2.py`: `st1.py`, `st2.py`, `prep.py`, `wf3.py` per label and year, `rep3.py`, then the checks above.
+`seeds.py` retrains with another seed. `tail.py` and `fresh_fit.py` feed `fresh.py`. `books.py` covers slots and costs.
+
 ## Kill switch (calibrated on the monthly R2 book, not guessed)
 | rule | threshold | backtest |
 |---|---|---|
 | stop: drawdown | ≤ −38% | worst −37.7% |
 | stop: 126-bar return minus basket | ≤ −34% | worst −34.0% |
 | warn: same | ≤ −16% | 5th percentile −15.8% |
+
+The 1-month and 1-week lists use the same three rules, set at the worst of their three training seeds (`round3/kill.py`):
+
+| list | stop: drawdown | stop: 126-bar excess | warn |
+|---|---|---|---|
+| 1 month | ≤ −43% (worst −42.1%) | ≤ −36% (−35.8%) | ≤ −16% (−15.5%) |
+| 1 week | ≤ −17% (worst −16.3%) | ≤ −40% (−39.6%) | ≤ −24% (−23.7%) |
 
 The first idea, "stop if it trails the basket over 6 months", would have fired in 26% of 126-bar windows of a book that ended 3× the basket.
 

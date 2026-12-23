@@ -40,6 +40,20 @@ Tradable bullish touched 8.2% / 6.8% / 6.9% (1d/1w/1m) vs random
 ever sent. Score 15+ touched 13.2% at 1w (n=38) but still lost money —
 volatility, not skill. Need ~4× more hits to reach 30%.
 
+## PAPER LISTS 2026-12-23: 1-month and 1-week movers (Round 3)
+Research: `research/mover_15y/README.md` "Round 3", scripts and rules in `research/mover_15y/round3/`.
+- Score = rank(mover model) + rank(profit model). First tested system with ≥2× random AND profit after costs AND a
+  book above the all-stock basket (2014-26, survivor-free, 3 training seeds, gates fixed first).
+  1 month: 17.8% hit (2.45×), +2.49%/trade, book +23.3%/yr, DD −42%. 1 week: 17.7% (2.42×), +0.78%/trade, +16.5%/yr, DD −15%.
+- It does NOT reach the 30% line of THE GOAL (~18%). No 1-day list: the same recipe hits 20.4% (3.5×) but earns +0.05%/trade.
+- Known weak spots: the 1-month book once stayed below its peak for 735 bars (2018-20). The 1-week list has little room for
+  costs (+0.18%/trade at 0.90%).
+- Live: `scripts/mover_scan.py` LISTS (m1, w1, r2), one book per list (`outputs/mover_book*.json`), one Telegram message each.
+  Models `mover_h21`, `mover_h5`, `mover_r5` + the existing `mover_r2`, all trained to cutoff 2026-11-30.
+- Checked: same top 5 as research on 56/56 days, books match research within 1e-5. Stops: 1 month DD −43% / excess −36%,
+  1 week −17% / −40%.
+- Retrain all four each January with one cutoff (README "Retrain each January"). Judge on paper after 6-12 months.
+
 ## SHIPPED (PAPER) 2026-11-30: R2 mover model, 15y BSE survivor-free test
 Research: `research/mover_15y/README.md` (scripts, PREREG, tables). Live: `scripts/mover_scan.py`
 (`.github/workflows/mover_scan.yml`, 19:00 IST + 08:00 backup), `src/mover_live.py`, `src/mover_book.py`,
