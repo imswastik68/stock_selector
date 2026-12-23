@@ -1,8 +1,8 @@
 name: Mover Paper Scan
 
-# Mover paper lists (research/mover_15y/README.md): 1-month, 1-week and R2. After the
-# close it runs every new BSE bar through each list's paper book, then sends its top-5
-# picks from the latest close. Book state lives in git: outputs/mover_book*.json.
+# Mover paper lists (research/mover_15y/README.md): 1-month, 1-week, R2, 1-week likely
+# movers and 1-week dip orders. After the close it runs every new BSE bar through each
+# list's paper book, then sends its picks from the latest close. Book state lives in git: outputs/mover_book*.json.
 # GitHub starts this repo's scheduled runs 10-13 h late (logs, 2026-11-30), so
 # the main run is in the evening and a late start still lands before the open.
 # A run with no new bar exits quietly, so the morning backup is harmless.
@@ -35,7 +35,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      # Only the raw BSE bhavcopies are cached (re-downloadable); the book is in git.
+      # Only the raw BSE files are cached (bhavcopies, and delivery files in deliv/); the book is in git.
       - name: Restore BSE bhavcopy cache
         uses: actions/cache/restore@v4
         with:

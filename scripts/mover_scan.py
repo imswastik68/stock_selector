@@ -2,7 +2,7 @@
 
 Runs after the close (19:00 IST, 08:00 IST backup). For each list in LISTS it processes every
 BSE bar since that list's last run through its own paper book (src/mover_book.py), then sends
-the top-5 picks from the latest close: buy at the next open, paper only.
+the picks from the latest close: buy at the next open (or by limit order), paper only.
 State: outputs/mover_book*.json.
 
 usage: python scripts/mover_scan.py [--no-telegram]
@@ -13,21 +13,26 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
 from dataclasses import asdict
 from datetime import date, timedelta
 from pathlib import Path
 
 import pandas as pd
+import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 from src import mover_book as mb  # noqa: E402
 from src import mover_live as ml  # noqa: E402
-from top50_scorecard import BHAV_DIR, ensure_bhav  # noqa: E402
+from top50_scorecard import _UA, BHAV_DIR, ensure_bhav  # noqa: E402
 
 OUT = ROOT / "outputs"
-# One paper book and one message per list. Evidence: research/mover_15y/README.md (r2, and "Round 3" for m1 and w1).
+DELIV_DIR = BHAV_DIR / "deliv"      # inside the bhavcopy folder so the same Actions cache keeps it
+DELIV_URL = "https://www.bseindia.com/BSEDATA/gross/{d:%Y}/SCBSEALL{d:%d%m}.zip"
+# One paper book and one message per list. Evidence: research/mover_15y/README.md
+# (r2; "Round 3" for m1 and w1; "Round 4" for likely and dip).
 LISTS = [
     {"key": "m1", "title": "1-month movers", "models": ["mover_h21", "mover_r2"], "rules": mb.M1,
      "book": "mover_book_m1.json",
@@ -40,11 +45,21 @@ LISTS = [
     {"key": "r2", "title": "Mover model", "models": ["mover_r2"], "rules": mb.R2, "book": "mover_book.json",
      "note": "Backtest 2014–26, out of sample: +2.4%/trade after costs, ₹10L → ₹174L, worst drawdown −38%. "
              "Only ~11% of picks hit +27.5%; the money is in the average, so expect long losing stretches."},
+    {"key": "likely", "title": "1-week likely movers", "rules": mb.LIKELY, "book": "mover_book_likely.json",
+     "models": ["mover_r5", "mover_r5_s1", "mover_r5_s2", "mover_u5_s0", "mover_u5_s1", "mover_u5_s2"],
+     "score": ml.likely, "deliv": True, "chance": 25,
+     "note": "Backtest 2014–26, out of sample: ~33% of picks hit +12.6% (a random stock: 7%), +1.8%/trade after "
+             "costs. About 75 picks a year, so most days have none. 2 of 3 picks miss the target."},
+    {"key": "dip", "title": "1-week dip orders", "models": ["mover_h5", "mover_r5"], "rules": mb.DIP,
+     "book": "mover_book_dip.json",
+     "note": "Backtest 2014–26, out of sample: ~32% of filled orders gained +12.6% (the same order on any stock: ~26%), "
+             "+2.3%/trade after costs. About 75 fills a year, bunched on falling days; worst drawdown −32%."},
 ]
 WINDOW_DAYS = 600      # ~406 bars: enough for 250-bar features (research/mover_15y/parity.py)
 KEEP_DAYS = 700        # CI only: drop older bhavcopies so the Actions cache stays small
 STALE_DAYS = 400       # model cutoff older than this -> retrain warning (retrain each January)
 MAX_MISSING = 5        # NIFTY trading days with no BSE file before the run aborts
+DELIV_DAYS = 130       # ~88 bars of delivery files: the longest delivery input looks back 65
 
 
 def nifty_close(start: date) -> pd.Series:
@@ -84,9 +99,39 @@ def fetch(today: date) -> tuple[list[Path], pd.Series, list[str]]:
     return files, nC, missing
 
 
+def fetch_deliv(cal: pd.DatetimeIndex) -> dict:
+    """Delivery rows per recent bar, downloading missing files: {bar: rows}. BSE posts them ~18:15-18:45 IST."""
+    DELIV_DIR.mkdir(parents=True, exist_ok=True)
+    lo = cal[-1] - pd.Timedelta(days=DELIV_DAYS)
+    if os.environ.get("GITHUB_ACTIONS"):
+        for f in DELIV_DIR.glob("*.zip"):
+            if f.stem < f"{lo:%Y%m%d}":
+                f.unlink()
+    have, down = {}, 0
+    for d in cal[cal >= lo]:
+        f = DELIV_DIR / f"{d:%Y%m%d}.zip"
+        if not f.exists() and down < 3:  # 3 network failures in a row: stop asking, a hung server must not stall the other lists
+            try:
+                r = requests.get(DELIV_URL.format(d=d), headers={**_UA, "Referer": "https://www.bseindia.com/"}, timeout=30)
+                if r.ok and r.content[:2] == b"PK":
+                    f.write_bytes(r.content)
+                down = 0
+            except requests.RequestException as exc:
+                down += 1
+                print(f"[mover] delivery file {d.date()} failed: {exc}")
+            time.sleep(0.3)
+        if f.exists():
+            try:
+                have[d] = ml.read_deliv(f)
+            except Exception as exc:  # truncated download or another day's file: fetch it again next run
+                print(f"[mover] delivery file {d.date()} unreadable: {exc}")
+                f.unlink()
+    return have
+
+
 def _bars(g: pd.DataFrame) -> dict:
-    return {r.id: {"open": float(r.open), "high": float(r.high), "close": float(r.close), "f": float(r.f),
-                   "sym": r.sym} for r in g.itertuples()}
+    return {r.id: {"open": float(r.open), "high": float(r.high), "low": float(r.low), "close": float(r.close),
+                   "f": float(r.f), "sym": r.sym} for r in g.itertuples()}
 
 
 def run(today: date) -> list[dict]:
@@ -113,22 +158,36 @@ def run(today: date) -> list[dict]:
     if nok.iloc[-1] < 0.5 * nok.iloc[-21:-1].median():
         raise SystemExit(f"[mover] only {nok.iloc[-1]} eligible stocks on {B['cal'][-1].date()} (usual "
                          f"{nok.iloc[-21:-1].median():.0f}); bhavcopy looks partial")
+    have = {}
+    if any(ls.get("deliv") for ls, *_ in todo):
+        have = fetch_deliv(B["cal"])
+        if not have:                     # say so in the other lists' messages instead of going silent
+            missing = [*missing, "every delivery file (the likely-movers list did not run)"]
+            todo = [t for t in todo if not t[0].get("deliv")]
+        elif B["cal"][-1] not in have:   # not published yet: these lists take the newest bar in the next run
+            print(f"[mover] no delivery file for {B['cal'][-1].date()} yet; the lists that need it wait")
+            todo = [(ls, path, book, [d for d in new if d < B["cal"][-1]] if ls.get("deliv") else new)
+                    for ls, path, book, new in todo]
+            todo = [t for t in todo if t[3]]
+        if any(ls.get("deliv") for ls, *_ in todo):
+            B["Ex"] = ml.extras(B, pd.concat(have.values(), ignore_index=True))
     models = {m: ml.load_model(m) for ls, *_ in todo for m in ls["models"]}
     out = []
     for ls, path, book, new in todo:
-        S = ml.combine([ml.score(B, new, *models[m]) for m in ls["models"]])
+        S = ls.get("score", ml.combine)([ml.score(B, new, *models[m]) for m in ls["models"]])
         bars = B["bars"][B["bars"].date.isin(new)]
         evs = []
         for d in new:
             bd = _bars(bars[bars.date == d])
-            top = S[S.date == d].sort_values("p", ascending=False, kind="stable").head(mb.TOP)  # rank sums can tie
+            top = S[S.date == d].sort_values("p", ascending=False, kind="stable").head(ls["rules"].top)  # rank sums can tie
             picks = [{"id": r.id, "sym": bd[r.id]["sym"], "p": r.p, "close": bd[r.id]["close"]} for r in top.itertuples()]
             basket = 0.0 if book["bars"] == 0 else B["basket"].get(d)
             evs.append(mb.step(book, str(d.date()), bd, basket, picks, ls["rules"]))
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(book, indent=1) + "\n")
         meta = min((models[m][1] for m in ls["models"]), key=lambda x: x["cutoff"])
-        out.append(payload(ls, book, evs, meta, missing, today))
+        gaps = [str(d.date()) for d in new if d not in have] if ls.get("deliv") else []
+        out.append(payload(ls, book, evs, meta, missing + [f"{d} (delivery)" for d in gaps], today))
     return out
 
 
@@ -139,14 +198,16 @@ def payload(ls: dict, book: dict, evs: list[dict], meta: dict, missing: list[str
             "pnl_pct": round((p["last"] / p["entry"] - 1) * 100, 1)} for p in book["positions"]]
     age = (today - date.fromisoformat(meta["cutoff"])).days
     return {
-        "list": {"key": ls["key"], "title": ls["title"], "note": ls["note"], **asdict(ls["rules"])},
+        "list": {"key": ls["key"], "title": ls["title"], "note": ls["note"], "chance": ls.get("chance"),
+                 **asdict(ls["rules"])},
         "run_date": today.isoformat(), "bar_date": ev["date"], "bars_processed": len(evs),
         "alerts": ev["alerts"], "repeat": [p["sym"] for p in ev["repeat"]],
         "entries": [e for x in evs for e in x["entries"]], "exits": [e for x in evs for e in x["exits"]],
         "skipped": [{"sym": s["sym"], "why": s["why"]} for x in evs for s in x["skipped"]],
+        "unfilled": sum(len(x["unfilled"]) for x in evs),
         "book": {"start": book["start"], "equity": book["equity"], "basket": book["basket"], "cash": book["cash"],
                  "positions": pos, "dd": ev["dd"], "excess_6m": ev["excess_6m"], "warn": ev["warn"],
-                 "killed": book["killed"], "slots": mb.SLOTS,
+                 "killed": book["killed"], "slots": ls["rules"].slots,
                  "closed": len(closed), "closed_avg": (sum(t["pnl_pct"] for t in closed) / len(closed)) if closed else None,
                  "closed_hit": (sum(t["why"] == "target" for t in closed) / len(closed)) if closed else None},
         "model": {"train_last": meta["train_last"], "cutoff": meta["cutoff"], "stale": age > STALE_DAYS},

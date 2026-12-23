@@ -1,6 +1,6 @@
 # Mover model on 15 years of BSE data (2026-11-29/30)
 
-This folder holds the research behind the paper lists of `scripts/mover_scan.py`: R2, and the 1-month and 1-week lists (Round 3, below).
+This folder holds the research behind the paper lists of `scripts/mover_scan.py`: R2, the 1-month and 1-week lists (Round 3, below), and the 1-week likely movers and dip orders (Round 4).
 Scripts were run from a scratchpad. Paths are arguments, and the outputs are not in git.
 Raw data: `cache/bse_bhav_hist/` (2011-12 to 2025-11) plus `cache/bse_bhav/` (recent), both gitignored.
 
@@ -87,6 +87,8 @@ Retrain each January, all four models with the same cutoff:
    Same output as `bpanel.py` plus `hi.pkl`, with 2.4 GB peak memory (`bpanel.py` was killed at a 7.5 GB cap).
 3. `python scripts/mover_train.py PANEL_DIR CUTOFF - LABEL` for LABEL = pnl21, hi21, pnl5, hi5 (needs scikit-learn)
 4. run `round3/parity3.py` before committing.
+5. the likely-movers list (Round 4), same cutoff: `round4/fetch_deliv.sh` for new days into `cache/bse_deliv_hist`, `round3/prep.py`, then
+   `round4/raw4.py` (trades, deliv), `feat4.py` (deliv, trades, price), `raw_u.py`, `fit_live.py`; check with `round4/parity4.py`.
 
 The scan warns when the model cutoff is more than 400 days old.
 
@@ -206,6 +208,50 @@ Live: `mover_h21` + `mover_r2` (M1) and `mover_h5` + `mover_r5` (W1), trained to
 Pipeline, after `load2.py`: `st1.py`, `st2.py`, `prep.py`, `wf3.py` per label and year, `rep3.py`, then the checks above.
 `seeds.py` retrains with another seed. `tail.py` and `fresh_fit.py` feed `fresh.py`. `books.py` covers slots and costs.
 
+## Round 4 (2026-12-23): reaching the 30% line on the 1-week target
+Rounds 1-3 rank stocks within a day and buy at the open; about 18% hit. Round 4 kept the round-3 models and trade costs and tried new inputs,
+model settings, buy limits below the market, and a model that states a chance. Every choice was made on 2014-20 and written down with a
+timestamp (`round4/PREREG.md`); 2021-01 to 2026-10 was read once. (The round-3 models themselves had already been seen on 2021-26.)
+
+**Two lists reach ≥30% hits, ≥2× random and a profit in both periods.** P&L is per trade after 0.30%.
+
+| 1-week list (+12.63%, 5 bars) | 2014-20 hit | 2014-20 P&L | 2021-26 hit | 2021-26 P&L | trades a year |
+|---|---|---|---|---|---|
+| W1 (round 3), buy at the open | 17.4% | +0.65% | 17.9% | +0.87% | 580-655 |
+| **LIKELY**: chance ≥ 25%, best 3 of the top 20% by R, open, skip opens > 3% up | 33.5% | +1.63% | 33.6% | +2.00% | 75 |
+| **DIP**: W1 top 10, buy limit 7% below the close, next bar only | 35.3% | +2.04% | 33.4% | +3.32% | 77-92 |
+| DIP as `src/mover_book.py` runs it (10 slots, orders block cash) | 34.0% | +1.82% | 30.9% | +2.95% | 75 |
+
+LIKELY: a plain probability model of touching +12.63% (3 seeds averaged). Inputs: the 32 of round 3, BSE delivery %, trade counts, 14 classic
+price inputs, raw volatility levels and market levels (set L in `raw_u.py`). Stated chances are honest up to about 40%.
+- Without the 3% skip: 32.7% / +1.17% on 2014-20 and 32.8% / +1.13% on 2021-26, excess over the average stock t 3.1 and 2.1. That is a thin pass.
+- The skip was found on W1 in 2014-20 and held there in 2021-26 (opens > 3% up do 1.7% worse than the same day's other picks, t -3.1);
+  putting it on LIKELY came after seeing both.
+- It fails the 1-month target: no cut-off gets above 22% hits.
+
+DIP: the order rests from the morning. A fill needs an open at or below the limit, or a low 0.3% under it; the fill bar's high does not count.
+- 2021-26: t 4.2, still +3.02% at 0.60% cost, 6 of 6 years up. The same order on every stock on the same days hits 25.6%; the list adds +1.22% a trade (t 2.7).
+- NSE prices: 32.7%, +3.55%. Without the 10 best days: 29.3%, +2.36%. A fill 2% under the limit instead of 0.3%: 34.3%, +2.91%.
+- Only 11% of the fills are stocks that rose 12.63% above the signal close. Much of the profit is the rebound on the fill day
+  (buying at that day's close instead gives −0.25% on 2014-20 and +2.22% on 2021-26). It is cheap buying of a good list, not mover spotting.
+
+One ₹10L account with both, 10 slots, before tax: +24% a year with a −35% drawdown (2014-20), +32% and −17% (2021-26), every calendar year up.
+
+What failed (2014-20, against round 3 at top 5): delivery %, trade counts and classic inputs added to M1/W1 (the 2-year delivery pilot did not
+hold up); calmer trees, faster forgetting, a tail-sensitive label; market timing on recent movers. In 2021-26: the 1-month dip order (18.7% hits,
+though +3.66%) and the 1-day dip order (worse than the same order on any stock).
+
+Three main tests and dozens of 2014-20 looks were made, so expect less live. Paper has to confirm it: 100 trades on both lists take about 8 months.
+
+Live checks: `parity4.py` (live inputs, chances and picks against the research), `book4.py` (`src/mover_book.py` over 2014-26: LIKELY with all
+three profit and chance models gives the table's trades; one profit model instead of three drops 2014-20 to 30.3%).
+`parity4.py` on 2026-09-01..11-20 (56 days): same picks on 31 of the 32 days with a pick, one extra borderline stock on the other; chances rank-correlate
+0.9999. It prints INPUTS FAIL for two known, harmless gaps: `skew60` (research leaves it blank for ~4% of rows, live fills it) and `m_disp` on 2 days
+(research drops a stock that did not trade the next day; live cannot know that).
+
+Pipeline: `fetch_deliv.sh`, `raw4.py`, `feat4.py`, `raw_u.py`, `wf4u.py`, `ev4.py` (inputs and settings), `grid.py` (dip grid), `strong.py` (chance
+cut-offs), `exam.py` (dip verdict), then `stress.py`, `stress_strong.py`, `limit_nse.py`, `bookdip.py`, `combo.py`.
+
 ## Kill switch (calibrated on the monthly R2 book, not guessed)
 | rule | threshold | backtest |
 |---|---|---|
@@ -219,6 +265,8 @@ The 1-month and 1-week lists use the same three rules, set at the worst of their
 |---|---|---|---|
 | 1 month | ≤ −43% (worst −42.1%) | ≤ −36% (−35.8%) | ≤ −16% (−15.5%) |
 | 1 week | ≤ −17% (worst −16.3%) | ≤ −40% (−39.6%) | ≤ −24% (−23.7%) |
+| 1 week likely | ≤ −21% (worst −20.3%) | ≤ −50% (−49.3%) | ≤ −35% (−34.3%) |
+| 1 week dip | ≤ −33% (worst −32.0%) | ≤ −44% (−43.3%) | ≤ −27% (−26.2%) |
 
 The first idea, "stop if it trails the basket over 6 months", would have fired in 26% of 126-bar windows of a book that ended 3× the basket.
 
@@ -232,6 +280,7 @@ Against the research panel, 16,257 stock-days matched:
 `src/mover_book.py` fed the walk-forward picks reproduces the rep15 book (₹173.8L, 4,106 trades, max relative difference 2.5e-6).
 
 ## Known quirks
+- Dip orders ignore ex-dates: a real order placed the evening before a split or bonus would fill at the lower ex-price, which is no bargain.
 - ETFs in groups A/B (for example ITBEES, PSUBNKBEES) can be picked.
   0.7% of backtest alerts were ETF-like (+0.38%/trade, ~0 excess).
   They are kept so the live rules match the validated ones.

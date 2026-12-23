@@ -40,6 +40,19 @@ Tradable bullish touched 8.2% / 6.8% / 6.9% (1d/1w/1m) vs random
 ever sent. Score 15+ touched 13.2% at 1w (n=38) but still lost money —
 volatility, not skill. Need ~4× more hits to reach 30%.
 
+## PAPER LISTS 2026-12-23: 1-week likely movers and dip orders (Round 4)
+Research: `research/mover_15y/README.md` "Round 4", scripts and timestamped rules in `research/mover_15y/round4/`.
+- First two rules to meet THE GOAL in backtest, 1-week target only (≥30% hits, ≥2× random, profit), on 2014-20 AND 2021-26:
+  LIKELY = alert only if the modelled chance of touching +12.63% is ≥25% (33.5% / 33.6% hits, +1.63% / +2.00% per trade, ~75 a year).
+  DIP = W1 top 10 with buy limits 7% below the close, next day only (34.0% / 30.9%, +1.82% / +2.95% in the live book, ~75 fills a year).
+- Weak spots: LIKELY without its "skip if it opens > 3% up" rule is a thin pass (t 2.1 against the average stock). DIP buys good stocks
+  cheaply rather than spotting movers (11% of fills rose 12.63% from the signal close). 1 month still tops out at ~22% hits, 1 day has no list.
+- Live: lists `likely` and `dip` in `scripts/mover_scan.py`, books `outputs/mover_book_{likely,dip}.json`, 10 slots each. LIKELY needs
+  BSE delivery files (`cache/bse_bhav/deliv/`, posted ~18:15-18:45 IST): if today's is missing, it takes that bar in the next run.
+  Models `mover_r5_s1`, `mover_r5_s2`, `mover_u5_s0..2`, cutoff 2026-11-30 like the rest.
+- Judge on paper at ≥100 trades (about 8 months for both together, over a year for each).
+- Do not repeat: delivery %, trade counts and classic price inputs do NOT improve M1/W1 (the 2-year delivery pilot was luck).
+
 ## PAPER LISTS 2026-12-23: 1-month and 1-week movers (Round 3)
 Research: `research/mover_15y/README.md` "Round 3", scripts and rules in `research/mover_15y/round3/`.
 - Score = rank(mover model) + rank(profit model). First tested system with ≥2× random AND profit after costs AND a

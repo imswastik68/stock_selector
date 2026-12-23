@@ -5,17 +5,20 @@ LightGBM regressor on the per-date percentile rank of the 21-bar trade P&L,
 trained on a 15-year survivor-free BSE panel; live it ranks today's tradable
 BSE stocks and the top 5 are bought at the next open. The 1-month and 1-week
 lists (round 3) add up the ranks of two such models: one trained on "will be a
-top mover", one on "will make money".
+top mover", one on "will make money". The likely-movers list (round 4) adds a
+model that states the chance of touching +12.63% within 5 bars; it also reads
+BSE delivery files and trade counts.
 
 The feature code below is a port of research/mover_15y/bpanel.py with the
 label block removed. Keep the two in step: research/mover_15y/parity.py
 checks that this module reproduces the panel's features and the walk-forward
-scores for a past month.
+scores for a past month (round4/parity4.py does the same for the chance model).
 """
 
 from __future__ import annotations
 
 import json
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -28,8 +31,8 @@ ELIG = {"A", "B", "X", "XC", "XD"}        # BSE groups of the bar's universe
 MKT = ["nifty_r20", "breadth50", "univ_r5"]  # market-wide features, not ranked
 _UDIFF = {"TradDt": "date", "FinInstrmId": "id", "SctySrs": "grp", "TckrSymb": "sym",
           "OpnPric": "open", "HghPric": "high", "LwPric": "low", "ClsPric": "close",
-          "PrvsClsgPric": "prev", "TtlTradgVol": "vol", "TtlTrfVal": "tov"}
-_NUM = ["open", "high", "low", "close", "prev", "vol", "tov"]
+          "PrvsClsgPric": "prev", "TtlTradgVol": "vol", "TtlTrfVal": "tov", "TtlNbOfTxsExctd": "ntx"}
+_NUM = ["open", "high", "low", "close", "prev", "vol", "tov", "ntx"]
 
 
 def read_bhav(path) -> pd.DataFrame:
@@ -136,7 +139,97 @@ def build(D: pd.DataFrame, nifty_close: pd.Series) -> dict:
                         "univ_r5": ret.rolling(5).sum().where(OK).median(axis=1)})
     basket = ret.where(OK.shift(1, fill_value=False)).mean(axis=1).clip(-0.2, 0.2)
     bars = D[["date", "id", "sym", "open", "high", "low", "close", "f"]]
-    return {"Fe": Fe, "mkt": mkt, "OK": OK, "cal": cal, "basket": basket, "bars": bars}
+    wide = {"O": O, "H": H, "C": C, "V": V, "TO": TO}
+    if "ntx" in D:
+        wide["NT"] = W("ntx").astype("float32")
+    return {"Fe": Fe, "mkt": mkt, "OK": OK, "cal": cal, "basket": basket, "bars": bars, "wide": wide}
+
+
+# ── extra inputs of the chance model (port of research/mover_15y/round4/{raw4,feat4,raw_u}.py) ──
+
+UP_BAR = {1: 5.71, 5: 12.63, 21: 27.54}
+
+
+def read_deliv(path) -> pd.DataFrame:
+    """One BSE delivery file (SCBSEALLDDMM.zip) named YYYYMMDD.zip -> date, id, delivered qty and value, volume."""
+    day = pd.Timestamp(Path(path).stem)
+    with zipfile.ZipFile(path) as z:
+        d = pd.read_csv(z.open(z.namelist()[0]), sep="|", dtype=str, on_bad_lines="skip", encoding="latin1")
+    d.columns = [c.strip().upper().replace("`", "'") for c in d.columns]
+    if d["DATE"].str.strip().iloc[0] != day.strftime("%d%m%Y"):
+        raise ValueError(f"{path}: file is for {d['DATE'].iloc[0]}")
+    out = pd.DataFrame({"date": day, "id": d["SCRIP CODE"].str.strip().str.lstrip("0")})
+    for c, k in (("DELIVERY QTY", "dq"), ("DELIVERY VAL", "dv"), ("DAY'S VOLUME", "vol")):
+        out[k] = pd.to_numeric(d[c].str.strip(), errors="coerce").astype("float32")
+    return out.drop_duplicates("id", keep="last")
+
+
+def extras(B: dict, Q: pd.DataFrame) -> dict:
+    """Per-stock and market inputs the chance model needs on top of `build`. Q: read_deliv rows of ~70+ bars."""
+    O, H, C, V, TO, NT = (B["wide"][k] for k in ("O", "H", "C", "V", "TO", "NT"))
+    OK, Fe = B["OK"], B["Fe"]
+
+    def D(col):
+        return Q.pivot(index="date", columns="id", values=col).reindex(index=C.index, columns=C.columns).astype("float32")
+
+    def rm(x, w, mp=None):
+        return x.rolling(w, min_periods=mp or int(w * .6)).mean()
+
+    lr = np.log(C / C.shift(1))
+    E = {}
+    vol, val = D("vol"), D("dv")
+    dp = (100 * D("dq") / vol.where(vol > 0)).clip(0, 100)
+    E["dp1"], E["dp5"], E["dp20"] = dp, rm(dp, 5, 3), rm(dp, 20, 12)
+    E["dz"] = E["dp5"] - rm(dp, 60, 40)
+    E["dvr1"] = val / rm(val, 20, 12).shift(1)
+    E["dvr5"] = rm(val, 5, 3) / rm(val, 60, 36).shift(5)
+    E["dpacc"] = dp.where(lr > 0).rolling(20, min_periods=4).mean() - dp.where(lr < 0).rolling(20, min_periods=4).mean()
+    ts = TO / NT.where(NT > 0)
+    E["ats1"] = ts / rm(ts, 20, 12).shift(1)
+    E["ats5"] = rm(ts, 5, 3) / rm(ts, 60, 36).shift(5)
+    E["lats"] = rm(ts, 20, 12)
+    E["ntr5"] = rm(NT, 5, 3) / rm(NT, 60, 36).shift(5)
+    on, intra = np.log(O / C.shift(1)), np.log(C / O)
+    for w in (20, 120):
+        E[f"on{w}"], E[f"in{w}"] = rm(on, w), rm(intra, w)
+    neg, pos = ((lr < 0).where(lr.notna()), (lr > 0).where(lr.notna()))
+    E["disc250"] = np.sign(C / C.shift(250) - 1) * (neg.astype("float64").rolling(250, min_periods=150).mean()
+                                                    - pos.astype("float64").rolling(250, min_periods=150).mean())
+    E["amih20"] = rm(lr.abs() / TO.where(TO > 0), 20)
+    m = lr.where(OK).mean(axis=1)
+    mm, mv = m.rolling(250, min_periods=150).mean(), m.rolling(250, min_periods=150).var(ddof=0)
+    E["beta250"] = (lr.mul(m, axis=0).rolling(250, min_periods=150).mean()
+                    - lr.rolling(250, min_periods=150).mean().mul(mm, axis=0)).div(mv, axis=0)
+    E["ivol60"] = lr.sub(m, axis=0).rolling(60, min_periods=36).std()
+    E["skew60"] = lr.rolling(60, min_periods=36).skew()
+    E["seas1"] = C.shift(229) / C.shift(250) - 1
+    E["uc20"] = ((C >= H * .999) & (C / C.shift(1) - 1 >= .019)).astype("float32").rolling(20, min_periods=12).sum()
+    E["pvcorr"] = lr.rolling(60, min_periods=36).corr(np.log(V.where(V > 0)).diff())
+    E["max5"] = sum(lr.rolling(20, min_periods=12).quantile(q) for q in (.8, .85, .9, .95, 1.0))
+    E["totr"] = rm(TO, 20) / rm(TO, 250)
+
+    M = pd.DataFrame({"m_atr": Fe["atr14"].where(OK).median(axis=1), "m_disp": Fe["r20"].where(OK).std(axis=1),
+                      "m_disp5": Fe["r5"].where(OK).std(axis=1)})
+    buy = O.shift(-1)
+    for k, bar in UP_BAR.items():                 # share of stocks that touched the bar, known k bars later
+        hi = np.fmax.reduce([H.shift(-j).values for j in range(1, k + 1)]) / buy.values * 100 - 100
+        M[f"m_up{k}"] = pd.DataFrame(hi >= bar, C.index, C.columns).where(OK & buy.notna()).astype("float64").mean(axis=1).shift(k)
+    M["m_atr_tr"] = M.m_atr / M.m_atr.rolling(60, min_periods=20).mean()
+    return {"X": E, "M": M}
+
+
+def extra_cols(B: dict, dt, ids, names: list[str]) -> pd.DataFrame:
+    """Chance-model inputs on one date: per-date rank by default, x_ = the raw value, m_ = one market number."""
+    out = {}
+    for n in names:
+        if n.startswith("m_"):
+            out[n] = np.full(len(ids), B["Ex"]["M"].at[dt, n], "float32")
+            continue
+        k = n[2:] if n.startswith("x_") else n
+        x = B["Ex"]["X"].get(k)
+        v = (B["Fe"][k] if x is None else x).loc[dt, ids].astype("float32").replace([np.inf, -np.inf], np.nan)
+        out[n] = (v if n.startswith("x_") else v.rank(pct=True)).values
+    return pd.DataFrame(out).astype("float32")
 
 
 def rows(B: dict, dates, features: list[str]) -> pd.DataFrame:
@@ -169,7 +262,11 @@ def load_model(name: str = "mover_r2"):
 def score(B: dict, dates, booster, meta) -> pd.DataFrame:
     """date, id, p for every eligible stock on `dates` (higher p = better expected 21-bar P&L rank)."""
     R = rows(B, dates, meta["features"])
-    R["p"] = booster.predict(R[meta["features"] + ["month"]].values)
+    X = R[meta["features"] + ["month"]].values
+    if meta.get("extra"):
+        X = np.column_stack([X, pd.concat([extra_cols(B, dt, g.id.values, meta["extra"])
+                                           for dt, g in R.groupby("date", sort=False)]).values])
+    R["p"] = booster.predict(X)
     return R[["date", "id", "p"]]
 
 
@@ -181,3 +278,14 @@ def combine(scores: list[pd.DataFrame]) -> pd.DataFrame:
     out = scores[0][["date", "id"]].copy()
     out["p"] = sum(s.groupby("date").p.rank(pct=True) for s in scores)
     return out
+
+
+def likely(scores: list[pd.DataFrame], within: float = 0.8, least: float = 0.25) -> pd.DataFrame:
+    """Likely movers (round 4). scores: the profit models first, then as many chance models, same rows.
+    p = mean chance of touching the bar, kept only when it is >= 25% and the stock is in the day's
+    best 20% by profit rank (mean rank of the profit models)."""
+    k = len(scores) // 2
+    out = scores[k][["date", "id"]].copy()
+    out["p"] = np.mean([s.p.values for s in scores[k:]], axis=0)
+    ok = combine(scores[:k]).groupby("date").p.rank(pct=True) > within
+    return out[ok.values & (out.p >= least).values]

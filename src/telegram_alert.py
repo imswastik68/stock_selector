@@ -710,10 +710,17 @@ def _build_mover_message(data: dict) -> str:
     ls = data["list"]
     hold = ls["hold"]
     alerts = data.get("alerts", [])
+    dip, gap, chance = ls.get("dip"), ls.get("max_gap"), ls.get("chance")
+    how = "Buy the picks at the next open; sell with a limit "
+    if gap:
+        how = f"Buy the picks at the next open, but skip one that opens more than {gap:g}% above its last close; sell with a limit "
+    if dip:
+        how = (f"Place these buy limit orders ({dip:g}% below the last close) before 9:15 on the next trading day, for that "
+               f"day only. Most will not fill. If one fills, sell with a limit ")
     lines = [
         f"<b>📈 {_e(ls['title'])} — PAPER — {_e(data.get('bar_date', '?'))} close</b>\n"
-        f"<i>Buy the picks at the next open; sell with a limit "
-        f"at +{ls['bar_pct']:.2f}%, else at the close of trading day {hold} (buy day = day 1).</i>\n"
+        f"<i>{how}at +{ls['bar_pct']:.2f}%{' from your buy price' if dip else ''}, "
+        f"else at the close of trading day {hold} (buy day = day 1).</i>\n"
         f"{'─' * 32}"
     ]
     if bk.get("killed"):
@@ -722,15 +729,27 @@ def _build_mover_message(data: dict) -> str:
                      f"No new buys; open positions run off. Signals below are for the record only.")
     if alerts:
         rows = [f"{i}. {_b(a['sym'])} ({_code(a['id'])}) — last close {_code(_fmt_price(a['close']))}"
+                + (f" → buy limit {_b(_fmt_price(a['limit']))}" if dip else "")
+                + (f" — chance {a['p'] * 100:.0f}%" if chance else "")
                 for i, a in enumerate(alerts, 1)]
-        lines.append(f"🆕 <b>Today's picks ({len(alerts)})</b>\n" + "\n".join(rows))
+        head = "Orders for the next day" if dip else "Today's picks"
+        lines.append(f"🆕 <b>{head} ({len(alerts)})</b>\n" + "\n".join(rows))
+    elif chance and not data.get("repeat"):
+        lines.append(f"🆕 No pick today — no stock reached a {chance:g}% chance.")
+    elif dip:
+        lines.append(f"🆕 No new orders — today's top {ls['top']} were all bought in the last {hold} trading days.")
+    elif chance:
+        lines.append(f"🆕 No new picks — every stock with a {chance:g}% chance was already alerted in the last {hold} trading days.")
     else:
         lines.append(f"🆕 No new picks — today's top 5 were all alerted in the last {hold} trading days.")
     if data.get("repeat"):
-        lines.append(f"<i>Still in their {hold}-day window (not re-alerted): {_e(', '.join(data['repeat']))}</i>")
+        lines.append(f"<i>Still in their {hold}-day window ({'not re-ordered' if dip else 'not re-alerted'}): "
+                     f"{_e(', '.join(data['repeat']))}</i>")
     ent = data.get("entries", [])
     if ent:
         lines.append("📥 <b>Bought (paper)</b>: " + _e(", ".join(f"{e['sym']} @ ₹{e['entry']:,.2f}" for e in ent)))
+    if data.get("unfilled"):
+        lines.append(f"<i>Orders that did not fill: {data['unfilled']}</i>")
     ex = data.get("exits", [])
     if ex:
         why = {"target": "target", "time": f"{hold} days"}
