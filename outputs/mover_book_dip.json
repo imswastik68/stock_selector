@@ -1,92 +1,92 @@
 {
  "start": "2026-12-23",
- "bars": 1,
- "last_bar": "2026-12-23",
+ "bars": 2,
+ "last_bar": "2026-12-24",
  "cash": 1000000.0,
  "equity": 1000000.0,
  "peak": 1000000.0,
- "basket": 1000000.0,
+ "basket": 994513.5619491339,
  "positions": [],
  "pending": [
   {
-   "id": "517500",
-   "sym": "ROTO",
-   "p": 1.93182,
-   "close": 79.35,
-   "signal_date": "2026-12-23",
-   "limit": 73.75
+   "id": "539044",
+   "sym": "MANAKSTEEL",
+   "p": 1.97846,
+   "close": 161.9,
+   "signal_date": "2026-12-24",
+   "limit": 150.55
   },
   {
-   "id": "543417",
-   "sym": "RATEGAIN",
-   "p": 1.92614,
-   "close": 501.3,
-   "signal_date": "2026-12-23",
-   "limit": 466.2
+   "id": "517500",
+   "sym": "ROTO",
+   "p": 1.91723,
+   "close": 78.49,
+   "signal_date": "2026-12-24",
+   "limit": 72.95
+  },
+  {
+   "id": "522215",
+   "sym": "HLEGLAS",
+   "p": 1.89569,
+   "close": 516.25,
+   "signal_date": "2026-12-24",
+   "limit": 480.1
+  },
+  {
+   "id": "509631",
+   "sym": "HEGAM",
+   "p": 1.88435,
+   "close": 325.05,
+   "signal_date": "2026-12-24",
+   "limit": 302.25
   },
   {
    "id": "544333",
    "sym": "SETL",
-   "p": 1.88977,
-   "close": 560.4,
-   "signal_date": "2026-12-23",
-   "limit": 521.15
+   "p": 1.88435,
+   "close": 558.4,
+   "signal_date": "2026-12-24",
+   "limit": 519.3
+  },
+  {
+   "id": "540956",
+   "sym": "BHATIA",
+   "p": 1.87755,
+   "close": 43.54,
+   "signal_date": "2026-12-24",
+   "limit": 40.45
+  },
+  {
+   "id": "521248",
+   "sym": "KITEX",
+   "p": 1.87075,
+   "close": 167.9,
+   "signal_date": "2026-12-24",
+   "limit": 156.1
+  },
+  {
+   "id": "539221",
+   "sym": "SPORTKING",
+   "p": 1.81973,
+   "close": 226.4,
+   "signal_date": "2026-12-24",
+   "limit": 210.55
   },
   {
    "id": "500144",
    "sym": "FINCABLES",
-   "p": 1.80682,
-   "close": 1020.15,
-   "signal_date": "2026-12-23",
-   "limit": 948.7
+   "p": 1.80952,
+   "close": 1002.2,
+   "signal_date": "2026-12-24",
+   "limit": 932.0
   },
   {
-   "id": "544222",
-   "sym": "AKUMS",
-   "p": 1.76818,
-   "close": 964.1,
-   "signal_date": "2026-12-23",
-   "limit": 896.6
-  },
-  {
-   "id": "544107",
-   "sym": "BLSE",
-   "p": 1.75682,
-   "close": 184.6,
-   "signal_date": "2026-12-23",
-   "limit": 171.65
-  },
-  {
-   "id": "539044",
-   "sym": "MANAKSTEEL",
-   "p": 1.70227,
-   "close": 170.4,
-   "signal_date": "2026-12-23",
-   "limit": 158.45
-  },
-  {
-   "id": "539872",
-   "sym": "BAJAJHCARE",
-   "p": 1.6875,
-   "close": 473.85,
-   "signal_date": "2026-12-23",
-   "limit": 440.65
-  },
-  {
-   "id": "511523",
-   "sym": "VEERHEALTH",
-   "p": 1.67955,
-   "close": 66.24,
-   "signal_date": "2026-12-23",
-   "limit": 61.6
-  },
-  {
-   "id": "544243",
-   "sym": "STYLEBAAZA",
-   "p": 1.63864,
-   "close": 628.6,
-   "signal_date": "2026-12-23",
-   "limit": 584.55
+   "id": "522163",
+   "sym": "DIACABS",
+   "p": 1.80952,
+   "close": 397.9,
+   "signal_date": "2026-12-24",
+   "limit": 370.0
   }
  ],
  "last_alert": {},
@@ -96,6 +96,12 @@
    "date": "2026-12-23",
    "equity": 1000000.0,
    "basket": 1000000.0,
+   "pos": 0
+  },
+  {
+   "date": "2026-12-24",
+   "equity": 1000000.0,
+   "basket": 994513.56,
    "pos": 0
   }
  ],
