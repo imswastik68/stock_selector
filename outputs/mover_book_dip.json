@@ -1,95 +1,100 @@
 {
  "start": "2026-12-23",
- "bars": 2,
- "last_bar": "2026-12-24",
- "cash": 1000000.0,
- "equity": 1000000.0,
- "peak": 1000000.0,
- "basket": 994513.5619491339,
- "positions": [],
- "pending": [
-  {
-   "id": "539044",
-   "sym": "MANAKSTEEL",
-   "p": 1.97846,
-   "close": 161.9,
-   "signal_date": "2026-12-24",
-   "limit": 150.55
-  },
-  {
-   "id": "517500",
-   "sym": "ROTO",
-   "p": 1.91723,
-   "close": 78.49,
-   "signal_date": "2026-12-24",
-   "limit": 72.95
-  },
-  {
-   "id": "522215",
-   "sym": "HLEGLAS",
-   "p": 1.89569,
-   "close": 516.25,
-   "signal_date": "2026-12-24",
-   "limit": 480.1
-  },
-  {
-   "id": "509631",
-   "sym": "HEGAM",
-   "p": 1.88435,
-   "close": 325.05,
-   "signal_date": "2026-12-24",
-   "limit": 302.25
-  },
-  {
-   "id": "544333",
-   "sym": "SETL",
-   "p": 1.88435,
-   "close": 558.4,
-   "signal_date": "2026-12-24",
-   "limit": 519.3
-  },
+ "bars": 3,
+ "last_bar": "2026-12-28",
+ "cash": 900000.0,
+ "equity": 1004169.8411910878,
+ "peak": 1004169.8411910878,
+ "basket": 988891.9329410867,
+ "positions": [
   {
    "id": "540956",
    "sym": "BHATIA",
-   "p": 1.87755,
-   "close": 43.54,
    "signal_date": "2026-12-24",
-   "limit": 40.45
-  },
-  {
-   "id": "521248",
-   "sym": "KITEX",
-   "p": 1.87075,
-   "close": 167.9,
-   "signal_date": "2026-12-24",
-   "limit": 156.1
-  },
-  {
-   "id": "539221",
-   "sym": "SPORTKING",
-   "p": 1.81973,
-   "close": 226.4,
-   "signal_date": "2026-12-24",
-   "limit": 210.55
-  },
-  {
-   "id": "500144",
-   "sym": "FINCABLES",
-   "p": 1.80952,
-   "close": 1002.2,
-   "signal_date": "2026-12-24",
-   "limit": 932.0
-  },
-  {
-   "id": "522163",
-   "sym": "DIACABS",
-   "p": 1.80952,
-   "close": 397.9,
-   "signal_date": "2026-12-24",
-   "limit": 370.0
+   "entry_date": "2026-12-28",
+   "entry_bar": 3,
+   "entry": 40.45,
+   "shares": 2468.479604449938,
+   "last": 42.20000076293945
   }
  ],
- "last_alert": {},
+ "pending": [
+  {
+   "id": "530843",
+   "sym": "CUPID",
+   "p": 1.9944,
+   "close": 373.95,
+   "signal_date": "2026-12-28",
+   "limit": 347.75
+  },
+  {
+   "id": "539678",
+   "sym": "QUICKHEAL",
+   "p": 1.99104,
+   "close": 234.15,
+   "signal_date": "2026-12-28",
+   "limit": 217.75
+  },
+  {
+   "id": "532864",
+   "sym": "NELCAST",
+   "p": 1.972,
+   "close": 192.8,
+   "signal_date": "2026-12-28",
+   "limit": 179.3
+  },
+  {
+   "id": "512068",
+   "sym": "DECNGOLD",
+   "p": 1.96417,
+   "close": 133.25,
+   "signal_date": "2026-12-28",
+   "limit": 123.9
+  },
+  {
+   "id": "543417",
+   "sym": "RATEGAIN",
+   "p": 1.94849,
+   "close": 496.45,
+   "signal_date": "2026-12-28",
+   "limit": 461.65
+  },
+  {
+   "id": "524632",
+   "sym": "SHUKRAMED",
+   "p": 1.93953,
+   "close": 102.68,
+   "signal_date": "2026-12-28",
+   "limit": 95.45
+  },
+  {
+   "id": "500463",
+   "sym": "BBOX",
+   "p": 1.93057,
+   "close": 994.0,
+   "signal_date": "2026-12-28",
+   "limit": 924.4
+  },
+  {
+   "id": "530079",
+   "sym": "FAZE3Q",
+   "p": 1.91489,
+   "close": 636.75,
+   "signal_date": "2026-12-28",
+   "limit": 592.15
+  },
+  {
+   "id": "540048",
+   "sym": "SPAL",
+   "p": 1.90929,
+   "close": 226.3,
+   "signal_date": "2026-12-28",
+   "limit": 210.45
+  }
+ ],
+ "last_alert": {
+  "540956": 2
+ },
  "closed": [],
  "curve": [
   {
@@ -103,6 +108,12 @@
    "equity": 1000000.0,
    "basket": 994513.56,
    "pos": 0
+  },
+  {
+   "date": "2026-12-28",
+   "equity": 1004169.84,
+   "basket": 988891.93,
+   "pos": 1
   }
  ],
  "killed": null
