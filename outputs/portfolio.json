@@ -1,6 +1,6 @@
 {
   "cash": 23315.699999999983,
-  "equity": 1092932.8,
+  "equity": 1092838.66,
   "realized_pnl": 0.0,
   "holdings": {
     "SPECTRUM.NS": {
@@ -42,8 +42,8 @@
       "direction": "buy",
       "opened": "2026-11-16",
       "exit_policy": "time_10d",
-      "last_price": 194.28,
-      "unrealized_pnl": 11365.25
+      "last_price": 194.21,
+      "unrealized_pnl": 11271.11
     },
     "ALGOQUANT.NS": {
       "qty": 3190,
@@ -332,6 +332,10 @@
     {
       "date": "2026-12-28",
       "equity": 1092932.8
+    },
+    {
+      "date": "2026-12-29",
+      "equity": 1092838.66
     }
   ],
   "reset_on": "2026-11-11",
