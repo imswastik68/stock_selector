@@ -710,7 +710,7 @@ def _build_mover_message(data: dict) -> str:
     ls = data["list"]
     hold = ls["hold"]
     alerts = data.get("alerts", [])
-    dip, gap, chance = ls.get("dip"), ls.get("max_gap"), ls.get("chance")
+    dip, gap, chance, strong = ls.get("dip"), ls.get("max_gap"), ls.get("chance"), ls.get("strong")
     how = "Buy the picks at the next open; sell with a limit "
     if gap:
         how = f"Buy the picks at the next open, but skip one that opens more than {gap:g}% above its last close; sell with a limit "
@@ -730,7 +730,8 @@ def _build_mover_message(data: dict) -> str:
     if alerts:
         rows = [f"{i}. {_b(a['sym'])} ({_code(a['id'])}) — last close {_code(_fmt_price(a['close']))}"
                 + (f" → buy limit {_b(_fmt_price(a['limit']))}" if dip else "")
-                + (f" — chance {a['p'] * 100:.0f}%" if chance else "")
+                + (f" — chance {int(a['p'] * 100 + 1e-6)}%" if chance else "")   # rounded down: 39.9% is not strong
+                + (" ⭐ <b>STRONG</b>" if strong and a["p"] * 100 >= strong else "")
                 for i, a in enumerate(alerts, 1)]
         head = "Orders for the next day" if dip else "Today's picks"
         lines.append(f"🆕 <b>{head} ({len(alerts)})</b>\n" + "\n".join(rows))

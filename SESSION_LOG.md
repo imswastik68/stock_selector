@@ -50,6 +50,8 @@ Research: `research/mover_15y/README.md` "Round 4", scripts and timestamped rule
 - Live: lists `likely` and `dip` in `scripts/mover_scan.py`, books `outputs/mover_book_{likely,dip}.json`, 10 slots each. LIKELY needs
   BSE delivery files (`cache/bse_bhav/deliv/`, posted ~18:15-18:45 IST): if today's is missing, it takes that bar in the next run.
   Models `mover_r5_s1`, `mover_r5_s2`, `mover_u5_s0..2`, cutoff 2026-11-30 like the rest.
+- 2026-12-30: LIKELY picks with a chance ≥40% are marked "⭐ STRONG" in Telegram (backtest 48% hit, ~16 a year; the other picks 30%). Label only, no rule
+  change. Every book now stores each new trade's score as `p`, to judge the mark on paper.
 - Judge on paper at ≥100 trades (about 8 months for both together, over a year for each).
 - Do not repeat: delivery %, trade counts and classic price inputs do NOT improve M1/W1 (the 2-year delivery pilot was luck).
 

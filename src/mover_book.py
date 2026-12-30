@@ -89,7 +89,7 @@ def _close(book: dict, pos: dict, date: str, px: float, why: str) -> dict:
     book["cash"] += pos["shares"] * px * (1 - SIDE)
     t = {"id": pos["id"], "sym": pos["sym"], "signal_date": pos["signal_date"], "entry_date": pos["entry_date"],
          "exit_date": date, "entry": round(pos["entry"], 4), "exit": round(px, 4), "why": why,
-         "pnl_pct": round((px / pos["entry"] - 1) * 100 - COST_PCT, 2)}
+         "pnl_pct": round((px / pos["entry"] - 1) * 100 - COST_PCT, 2), "p": pos.get("p")}
     book["closed"].append(t)
     return t
 
@@ -100,7 +100,7 @@ def _buy(book: dict, ev: dict, pk: dict, b: dict, date: str, size: float, px: fl
     book["cash"] -= size
     pos = {"id": pk["id"], "sym": pk["sym"], "signal_date": pk["signal_date"], "entry_date": date,
            "entry_bar": book["bars"], "entry": px, "shares": size * (1 - SIDE) / px,
-           "last": b["close"] if _fin(b["close"]) else px}
+           "last": b["close"] if _fin(b["close"]) else px, "p": pk["p"]}
     ev["entries"].append({"id": pk["id"], "sym": pk["sym"], "entry": px, "size": round(size, 2)})
     tgt = px * (1 + rules.bar_pct / 100)
     if at_open and _fin(b["high"]) and b["high"] >= tgt:

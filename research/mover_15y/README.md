@@ -228,6 +228,9 @@ price inputs, raw volatility levels and market levels (set L in `raw_u.py`). Sta
 - The skip was found on W1 in 2014-20 and held there in 2021-26 (opens > 3% up do 1.7% worse than the same day's other picks, t -3.1);
   putting it on LIKELY came after seeing both.
 - It fails the 1-month target: no cut-off gets above 22% hits.
+- STRONG mark (2026-12-30, `book4.py`): the message marks picks with a chance of 40% or more. 205 trades, about 16 a year: 47.8% hit, +3.55% a trade
+  (47.1% / +2.46% on 2014-20, 48.5% / +4.63% on 2021-26); the other 756 trades 29.6%, +1.32%. A label only, chosen after seeing both periods;
+  paper trades now keep their score (`p`), so the mark can be judged on fresh trades.
 
 DIP: the order rests from the morning. A fill needs an open at or below the limit, or a low 0.3% under it; the fill bar's high does not count.
 - 2021-26: t 4.2, still +3.02% at 0.60% cost, 6 of 6 years up. The same order on every stock on the same days hits 25.6%; the list adds +1.22% a trade (t 2.7).

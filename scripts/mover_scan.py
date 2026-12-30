@@ -47,9 +47,10 @@ LISTS = [
              "Only ~11% of picks hit +27.5%; the money is in the average, so expect long losing stretches."},
     {"key": "likely", "title": "1-week likely movers", "rules": mb.LIKELY, "book": "mover_book_likely.json",
      "models": ["mover_r5", "mover_r5_s1", "mover_r5_s2", "mover_u5_s0", "mover_u5_s1", "mover_u5_s2"],
-     "score": ml.likely, "deliv": True, "chance": 25,
+     "score": ml.likely, "deliv": True, "chance": 25, "strong": 40,
      "note": "Backtest 2014–26, out of sample: ~33% of picks hit +12.6% (a random stock: 7%), +1.8%/trade after "
-             "costs. About 75 picks a year, so most days have none. 2 of 3 picks miss the target."},
+             "costs. About 75 picks a year, so most days have none. 2 of 3 picks miss the target. "
+             "⭐ STRONG = chance 40% or more, about 16 a year: 48% hit, +3.5%/trade (the other picks: 30%, +1.3%)."},
     {"key": "dip", "title": "1-week dip orders", "models": ["mover_h5", "mover_r5"], "rules": mb.DIP,
      "book": "mover_book_dip.json",
      "note": "Backtest 2014–26, out of sample: ~32% of filled orders gained +12.6% (the same order on any stock: ~26%), "
@@ -199,7 +200,7 @@ def payload(ls: dict, book: dict, evs: list[dict], meta: dict, missing: list[str
     age = (today - date.fromisoformat(meta["cutoff"])).days
     return {
         "list": {"key": ls["key"], "title": ls["title"], "note": ls["note"], "chance": ls.get("chance"),
-                 **asdict(ls["rules"])},
+                 "strong": ls.get("strong"), **asdict(ls["rules"])},
         "run_date": today.isoformat(), "bar_date": ev["date"], "bars_processed": len(evs),
         "alerts": ev["alerts"], "repeat": [p["sym"] for p in ev["repeat"]],
         "entries": [e for x in evs for e in x["entries"]], "exits": [e for x in evs for e in x["exits"]],

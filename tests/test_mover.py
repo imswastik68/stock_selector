@@ -256,6 +256,15 @@ def test_gap_skip_only_for_the_likely_list():
     assert ev["entries"][0]["size"] == mb.START_CASH / 10
 
 
+def test_each_trade_keeps_its_score():
+    book = mb.new_book()
+    enter_a(book)
+    assert book["positions"][0]["p"] == 0.9
+    book["positions"].append({k: v for k, v in book["positions"][0].items() if k != "p"} | {"id": "B"})   # bought before this field existed
+    mb.step(book, "d3", {i: bar(110, 130, 120) for i in "AB"}, 0.0, [])
+    assert [(t["id"], t["p"]) for t in book["closed"]] == [("A", 0.9), ("B", None)]
+
+
 # ── live feature build ──────────────────────────────────────────────────────
 
 def _synthetic_bhav(days=300, split_at=200):
@@ -487,7 +496,8 @@ def test_mover_message_follows_the_list():
 def _list_payload(key, **kw):
     ls = next(x for x in scan.LISTS if x["key"] == key)
     p = _payload()
-    p["list"] = {"key": key, "title": ls["title"], "note": ls["note"], "chance": ls.get("chance"), **asdict(ls["rules"])}
+    p["list"] = {"key": key, "title": ls["title"], "note": ls["note"], "chance": ls.get("chance"),
+                 "strong": ls.get("strong"), **asdict(ls["rules"])}
     p.update(kw)
     return p
 
@@ -506,6 +516,14 @@ def test_likely_message_shows_the_chance_and_the_skip_rule():
     assert "chance 31%" in m and "skip one that opens more than 3% above" in m and "limit <b>" not in m
     assert "no stock reached a 25% chance" in _build_mover_message(_list_payload("likely", alerts=[]))
     assert "already alerted" in _build_mover_message(_list_payload("likely", alerts=[], repeat=["AAA"]))
+
+
+def test_only_picks_with_a_40_percent_chance_are_marked_strong():
+    a = [{"id": "500325", "sym": s, "p": p, "close": 100.0, "signal_date": "2026-12-23"} for s, p in (("AAA", 0.4), ("BBB", 0.3999))]
+    row = {s: next(r for r in _build_mover_message(_list_payload("likely", alerts=a)).split("\n") if s in r) for s in ("AAA", "BBB")}
+    assert "chance 40% ⭐ <b>STRONG</b>" in row["AAA"] and row["BBB"].endswith("chance 39%")
+    for key in ("m1", "w1", "r2", "dip"):                       # their score is a rank, not a chance
+        assert "STRONG" not in _build_mover_message(_list_payload(key, alerts=[{**a[0], "p": 1.9, "limit": 93.0}]))
 
 
 def test_mover_message_killed():
