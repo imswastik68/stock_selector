@@ -40,6 +40,20 @@ Tradable bullish touched 8.2% / 6.8% / 6.9% (1d/1w/1m) vs random
 ever sent. Score 15+ touched 13.2% at 1w (n=38) but still lost money —
 volatility, not skill. Need ~4× more hits to reach 30%.
 
+## MONTHLY SIGNAL CHECK REPAIRED 2026-12-30
+`monthly_revalidate.yml` never finished in 52 runs. Read from the logs of the 12-12, 12-19 and 12-26 runs:
+- The SAST download (10,500 calls, all failing: the installed stealthkit rejects pnsea's arguments) used up the time limit.
+  Its live weight is 0, so `backtest_events.py --source all` now skips it; `--source sast` still runs it.
+- Cron fired on days 1-7 AND every Saturday. Now every Saturday, with a gate job that lets only the first one through.
+- `backtest.py` ran on one core (now all of them), and a crashed backtest ended as "No drift" (now it stops the run).
+- `options_short_buildup` was flagged DEMOTE for falling after a bearish signal, which is what it should do. Fixed.
+- The cache step was removed: GitHub deletes caches unused for 7 days, so a monthly job never finds one.
+
+**A red "DRIFT DETECTED" run is the job's result, not a crash.** From the December logs, expect: PROMOTE `promoter_buying`
+(lift +0.87 to +1.29, n 518-543), PROMOTE `options_long_unwinding` (+0.21; zeroed 2026-07-22 as unstable), and maybe DEMOTE
+`delivery_surge` (2 of 3 runs). No weight was changed; each needs its own holdout test first.
+Not verified yet: a full run on GitHub.
+
 ## PAPER LISTS 2026-12-23: 1-week likely movers and dip orders (Round 4)
 Research: `research/mover_15y/README.md` "Round 4", scripts and timestamped rules in `research/mover_15y/round4/`.
 - First two rules to meet THE GOAL in backtest, 1-week target only (≥30% hits, ≥2× random, profit), on 2014-20 AND 2021-26:

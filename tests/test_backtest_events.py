@@ -135,6 +135,26 @@ def test_collect_sast_events_records_a_hit_without_crashing(tmp_path, monkeypatc
     assert len(cached["records"]) >= 1
 
 
+def test_sast_runs_only_when_asked_for(tmp_path, monkeypatch):
+    """In "all" it cost 1.5h of failing calls and timed out every monthly run."""
+    called = []
+    monkeypatch.setattr(be, "OUTPUTS", tmp_path)
+    monkeypatch.setattr(be, "OUT_FILE", tmp_path / "event_backtest.json")
+    monkeypatch.setattr(be, "_load_universe", lambda _: ["FOO.NS"])
+    monkeypatch.setattr(be, "_load_ohlcv_cache", lambda _: {})
+    for name in ("delivery", "reversal", "reversal_diag", "promoter", "pit", "sast", "bulk"):
+        monkeypatch.setattr(be, f"collect_{name}_events", lambda *a, _n=name, **k: (called.append(_n), ([], "stub"))[1])
+    for name in ("options", "announcement", "pead"):
+        monkeypatch.setattr(be, f"collect_{name}_events", lambda *a, _n=name, **k: (called.append(_n), ({}, "stub"))[1])
+    monkeypatch.setattr(be, "collect_rebalance_events", lambda: ([], [], "stub"))
+    monkeypatch.setattr(be, "_eval_multi", lambda *a, **k: None)
+
+    be.main("all", 4, False)
+    assert "sast" not in called and {"delivery", "pit", "bulk"} <= set(called)
+    be.main("sast", 4, False)
+    assert called[-1] == "sast"
+
+
 # ── baseline sampler ─────────────────────────────────────────────────────────
 
 def test_sample_baseline_excludes_signal_tickers_and_is_deterministic():

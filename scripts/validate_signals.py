@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -115,6 +116,10 @@ def _collect() -> list[dict]:
             r["action"] = "WAIT (no data)"
         elif v == "INSUFFICIENT_SAMPLE":
             r["action"] = f"WAIT (n<{MIN_N_SHIP})"
+        elif w is not None and w > 0 and table == "BEARISH":
+            # Scores positive for SELLS, but every lift here is buy-side, so it is
+            # right when the stock does worse -- same test as a disqualifier.
+            r["action"] = "DEMOTE" if n_ok and ret is not None and ret > DISQ_FLIP_DEADBAND else "OK"
         elif w is not None and w > 0:                      # live BUY signal
             r["action"] = "OK" if v == "SHIP" else ("DEMOTE" if n_ok else "WAIT")
         elif w is not None and w < 0:                      # live DISQUALIFIER
@@ -137,7 +142,10 @@ def _collect() -> list[dict]:
 def main(do_run: bool, as_json: bool) -> None:
     if do_run:
         print("[validate_signals] re-running scripts/backtest.py ...")
-        subprocess.run([sys.executable, str(ROOT / "scripts" / "backtest.py")], check=False)
+        # check=True: with a crash ignored, _collect() reads missing or old files
+        # and the workflow reports "No drift" for a check that never ran.
+        subprocess.run([sys.executable, str(ROOT / "scripts" / "backtest.py"),
+                         "--jobs", str(os.cpu_count() or 1)], check=True)
         # --weeks 260 (SOTA Round Phase 3): the event-source APIs (PIT,
         # announcements) confirmed live to serve the full 5-year window --
         # don't silently fall back to backtest_events.py's own 156w default,
@@ -145,7 +153,7 @@ def main(do_run: bool, as_json: bool) -> None:
         # future automated revalidation.
         print("[validate_signals] re-running scripts/backtest_events.py --weeks 260 ...")
         subprocess.run([sys.executable, str(ROOT / "scripts" / "backtest_events.py"),
-                         "--weeks", "260"], check=False)
+                         "--weeks", "260"], check=True)
 
     rows = _collect()
     rows.sort(key=lambda r: (r["action"] != "PROMOTE", r["action"] != "DEMOTE",

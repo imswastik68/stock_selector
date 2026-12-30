@@ -32,7 +32,7 @@ suggested_weight = max(0, min(5, round(3 * ret_lift))) -- same convention as
 scripts/calibrate_weights.py's _simple_weights (return-lift, not WR-lift).
 
 Usage:
-  python scripts/backtest_events.py                     # all three sources
+  python scripts/backtest_events.py                     # every source except sast (too slow, weight 0)
   python scripts/backtest_events.py --source delivery   # one source
   python scripts/backtest_events.py --weeks 156 --skip-download  # re-analyze from cache only
 """
@@ -1538,7 +1538,11 @@ def main(source: str, weeks: int, skip_download: bool) -> None:
         events, reason = collect_pit_events(weeks, universe)
         _eval_single("promoter_open_mkt_buy", events, reason, ohlcv, universe, results)
 
-    if source in ("sast", "all"):
+    # Only on request, never in "all": ~10,500 calls at 0.5s each is 1.5h, which
+    # alone pushed every monthly_revalidate.yml run past its time limit (52 runs,
+    # 0 finished, Jul-Dec 2026). The signal already failed its backtest (live
+    # weight 0), and pnsea errors on every call there, which would read as n=0.
+    if source == "sast":
         print(f"\n[backtest_events] === sast ===")
         events, reason = collect_sast_events(weeks, universe)
         _eval_single("sast_insider_buying", events, reason, ohlcv, universe, results)

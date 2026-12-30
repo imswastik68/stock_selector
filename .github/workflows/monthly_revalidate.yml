@@ -14,19 +14,37 @@ name: Monthly Signal Revalidation
 
 on:
   schedule:
-    # 03:00 UTC (8:30 AM IST) on any Saturday landing in days 1-7 of the
-    # month -- i.e. always exactly the FIRST Saturday (cron has no native
-    # "nth weekday of month" syntax).
-    - cron: "0 3 1-7 * 6"
+    # Every Saturday 03:00 UTC (8:30 AM IST); the gate job below lets only the
+    # month's FIRST Saturday through. "0 3 1-7 * 6" does not mean that: when both
+    # day fields are set cron runs if EITHER matches (days 1-7 AND every Saturday).
+    - cron: "0 3 * * 6"
   workflow_dispatch:  # manual trigger for testing
 
 permissions:
   contents: read
 
 jobs:
-  revalidate:
+  gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 240  # SAST alone can take 1-2h even with a warm chunk cache
+    outputs:
+      go: ${{ steps.day.outputs.go }}
+    steps:
+      # GitHub can start a scheduled run hours late, so look at the most recent
+      # Saturday, not at today: a run that slips past midnight still counts.
+      - id: day
+        run: |
+          sat=$(date -u -d "$(( ($(date -u +%u) + 1) % 7 )) days ago" +%-d)
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "$sat" -le 7 ]; then go=true; else go=false; fi
+          echo "last Saturday = day $sat of the month, go=$go"
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
+  revalidate:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 330  # three December 2026 runs needed 2.6-3.5h for everything but SAST, on one core
+    env:
+      PYTHONUNBUFFERED: "1"  # otherwise each script's output lands at its end and a slow step can't be seen
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -42,20 +60,8 @@ jobs:
       - name: Download stock universe (NIFTY500 + SME)
         run: python scripts/download_universe.py || echo "Universe download failed; using fallback list"
 
-      # Persistent, cumulative cache across monthly runs -- both backtests'
-      # network fetchers (SAST/PIT/announcements chunking, OHLCV per-ticker
-      # CSVs) are resumable via on-disk cache files, so a warm cache turns
-      # "re-download 5 years of history" into "fetch the last month's delta."
-      - name: Restore backtest cache
-        uses: actions/cache@v4
-        with:
-          path: |
-            cache/
-            outputs/
-          key: monthly-revalidate-cache-${{ runner.os }}-${{ github.run_number }}
-          restore-keys: |
-            monthly-revalidate-cache-${{ runner.os }}-
-
+      # No actions/cache here: GitHub deletes caches unused for 7 days, so a
+      # monthly job can never find last month's. Every run downloads from scratch.
       - name: Re-run both backtests and reconcile
         run: python scripts/validate_signals.py --run --json
 
