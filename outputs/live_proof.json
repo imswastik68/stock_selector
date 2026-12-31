@@ -1,10 +1,10 @@
 {
   "per_signal": {
     "actual_52w_breakout": {
-      "n": 328,
+      "n": 331,
       "months": 6,
       "mean": NaN,
-      "win_pct": 47.6,
+      "win_pct": 47.4,
       "t_stat": 0.0,
       "p_value": 1.0,
       "verdict": "NO-EDGE"
@@ -19,12 +19,12 @@
       "verdict": "INSUFFICIENT"
     },
     "delivery_surge": {
-      "n": 35,
+      "n": 37,
       "months": 6,
-      "mean": -1.668,
-      "win_pct": 54.3,
-      "t_stat": -1.01,
-      "p_value": 0.3108,
+      "mean": -1.825,
+      "win_pct": 54.1,
+      "t_stat": -1.16,
+      "p_value": 0.2465,
       "verdict": "NO-EDGE"
     },
     "fundamental_strong": {
@@ -37,10 +37,10 @@
       "verdict": "INSUFFICIENT"
     },
     "near_52w_high": {
-      "n": 331,
+      "n": 335,
       "months": 6,
       "mean": NaN,
-      "win_pct": 48.0,
+      "win_pct": 47.8,
       "t_stat": 0.0,
       "p_value": 1.0,
       "verdict": "NO-EDGE"
@@ -100,37 +100,37 @@
       "verdict": "INSUFFICIENT"
     },
     "rs_quality_strong": {
-      "n": 130,
+      "n": 132,
       "months": 6,
-      "mean": -1.594,
-      "win_pct": 46.9,
-      "t_stat": -1.38,
-      "p_value": 0.1675,
+      "mean": -1.639,
+      "win_pct": 47.0,
+      "t_stat": -1.44,
+      "p_value": 0.1502,
       "verdict": "NO-EDGE"
     },
     "rs_vs_nifty": {
-      "n": 313,
+      "n": 317,
       "months": 6,
       "mean": NaN,
-      "win_pct": 46.6,
+      "win_pct": 46.4,
       "t_stat": 0.0,
       "p_value": 1.0,
       "verdict": "NO-EDGE"
     },
     "rsi_bearish_div": {
-      "n": 75,
+      "n": 77,
       "months": 5,
       "mean": NaN,
-      "win_pct": 46.7,
+      "win_pct": 45.5,
       "t_stat": 0.0,
       "p_value": 1.0,
       "verdict": "NO-EDGE"
     },
     "rsi_momentum": {
-      "n": 235,
+      "n": 238,
       "months": 6,
       "mean": NaN,
-      "win_pct": 45.1,
+      "win_pct": 44.5,
       "t_stat": 0.0,
       "p_value": 1.0,
       "verdict": "NO-EDGE"
@@ -154,20 +154,20 @@
       "verdict": "INSUFFICIENT"
     },
     "weekly_trend_aligned": {
-      "n": 317,
+      "n": 321,
       "months": 6,
       "mean": NaN,
-      "win_pct": 48.6,
+      "win_pct": 48.3,
       "t_stat": 0.0,
       "p_value": 1.0,
       "verdict": "NO-EDGE"
     }
   },
   "aggregate": {
-    "n": 388,
+    "n": 392,
     "months": 6,
     "mean": NaN,
-    "win_pct": 44.8,
+    "win_pct": 44.6,
     "t_stat": 0.0,
     "p_value": 1.0,
     "verdict": "NO-EDGE"
@@ -190,25 +190,25 @@
     "most_overlapping_pair": null
   },
   "lines": [
-    "actual_52w_breakout: nan% \u03b1 over n=328 (win 47.6%), p=1.0 \u274c NO-EDGE",
+    "actual_52w_breakout: nan% \u03b1 over n=331 (win 47.4%), p=1.0 \u274c NO-EDGE",
     "consolidation_breakout: INSUFFICIENT (n=11/30, 5/3 months)",
-    "delivery_surge: -1.668% \u03b1 over n=35 (win 54.3%), p=0.3108 \u274c NO-EDGE",
+    "delivery_surge: -1.825% \u03b1 over n=37 (win 54.1%), p=0.2465 \u274c NO-EDGE",
     "fundamental_strong: INSUFFICIENT (n=12/30, 4/3 months)",
-    "near_52w_high: nan% \u03b1 over n=331 (win 48.0%), p=1.0 \u274c NO-EDGE",
+    "near_52w_high: nan% \u03b1 over n=335 (win 47.8%), p=1.0 \u274c NO-EDGE",
     "options_long_buildup: INSUFFICIENT (n=16/30, 4/3 months)",
     "options_pcr_fear: INSUFFICIENT (n=4/30, 2/3 months)",
     "options_short_buildup: INSUFFICIENT (n=2/30, 2/3 months)",
     "options_short_covering: INSUFFICIENT (n=6/30, 4/3 months)",
     "promoter_buying: INSUFFICIENT (n=14/30, 4/3 months)",
     "reversal_oversold_v2: INSUFFICIENT (n=1/30, 1/3 months)",
-    "rs_quality_strong: -1.594% \u03b1 over n=130 (win 46.9%), p=0.1675 \u274c NO-EDGE",
-    "rs_vs_nifty: nan% \u03b1 over n=313 (win 46.6%), p=1.0 \u274c NO-EDGE",
-    "rsi_bearish_div: nan% \u03b1 over n=75 (win 46.7%), p=1.0 \u274c NO-EDGE",
-    "rsi_momentum: nan% \u03b1 over n=235 (win 45.1%), p=1.0 \u274c NO-EDGE",
+    "rs_quality_strong: -1.639% \u03b1 over n=132 (win 47.0%), p=0.1502 \u274c NO-EDGE",
+    "rs_vs_nifty: nan% \u03b1 over n=317 (win 46.4%), p=1.0 \u274c NO-EDGE",
+    "rsi_bearish_div: nan% \u03b1 over n=77 (win 45.5%), p=1.0 \u274c NO-EDGE",
+    "rsi_momentum: nan% \u03b1 over n=238 (win 44.5%), p=1.0 \u274c NO-EDGE",
     "sast_insider_buying: INSUFFICIENT (n=8/30, 2/3 months)",
     "sector_in_momentum: INSUFFICIENT (n=11/30, 4/3 months)",
-    "weekly_trend_aligned: nan% \u03b1 over n=317 (win 48.6%), p=1.0 \u274c NO-EDGE",
-    "AGGREGATE (all buys): nan% \u03b1 over n=388 (win 44.8%), p=1.0 \u274c NO-EDGE",
+    "weekly_trend_aligned: nan% \u03b1 over n=321 (win 48.3%), p=1.0 \u274c NO-EDGE",
+    "AGGREGATE (all buys): nan% \u03b1 over n=392 (win 44.6%), p=1.0 \u274c NO-EDGE",
     "reversal_oversold_v2 [2x-cost stress]: INSUFFICIENT (n=1/30, 1/3 months)"
   ]
 }
